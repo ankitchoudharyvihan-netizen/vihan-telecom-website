@@ -54,7 +54,6 @@ async function loadAttendance(){
  const {data,error}=await sb.from('attendance').select('id,site_id,check_in,check_out,latitude,longitude,notes').eq('user_id',(await sb.auth.getUser()).data.user.id).order('check_in',{ascending:false}).limit(12);
  if(error){$('attendanceList').innerHTML='<p class="error">'+esc(error.message)+'</p>';return}
  activeAttendance=(data||[]).find(x=>!x.check_out)||null;$('checkInBtn').disabled=!!activeAttendance;$('checkOutBtn').disabled=!activeAttendance;
- $('attendanceList')=(null); // placeholder
  $('attendanceList').innerHTML=(data||[]).length?(data||[]).map(a=>{let s=sites.find(x=>x.id===a.site_id);return '<article class="record"><strong>'+(s?esc(s.name):'Site not selected')+'</strong><p>In: '+esc(a.check_in?new Date(a.check_in).toLocaleString():'—')+' · Out: '+esc(a.check_out?new Date(a.check_out).toLocaleString():'Pending')+'</p><p>GPS: '+(a.latitude!=null?Number(a.latitude).toFixed(5)+', '+Number(a.longitude).toFixed(5):'—')+'</p></article>'}).join(''):'<p class="muted">No attendance records yet.</p>';
 }
 async function attendanceAction(kind){
