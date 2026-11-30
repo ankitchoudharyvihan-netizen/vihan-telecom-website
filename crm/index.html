@@ -39,6 +39,14 @@
 #login .vihan-bg-art{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
 #login .loginbox{position:relative;z-index:2}
 @media(max-width:600px){#login.login{background-position:center}#login .vihan-bg-art{object-fit:cover;object-position:center center}}
+</style><style id="vihan-login-logo-visibility-fix">
+#login .loginhead{display:flex!important;align-items:center!important;gap:22px!important}
+#login .loginhead .logo{display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0 190px!important;width:190px!important;height:190px!important;min-width:190px!important;min-height:190px!important;align-items:center!important;justify-content:center!important;overflow:visible!important;background:#fff!important;border-radius:18px!important;padding:5px!important;box-sizing:border-box!important}
+#login .loginhead .logo img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;object-fit:contain!important}
+@media(max-width:600px){
+ #login .loginhead{gap:12px!important}
+ #login .loginhead .logo{flex:0 0 108px!important;width:108px!important;height:108px!important;min-width:108px!important;min-height:108px!important;padding:3px!important;border-radius:12px!important}
+}
 </style></head><body>
 <div id="login" class="login"><svg class="vihan-bg-art" viewBox="0 0 1024 1536" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs>
