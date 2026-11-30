@@ -19,12 +19,9 @@ label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,selec
 <form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required placeholder="Employee email"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"><button class="btn" id="loginBtn">Login Securely</button></form><div id="loginError" class="error"></div></section>
 <section id="appPanel" class="hidden">
 <div class="panel"><div class="headrow"><div><h2 id="employeeName">Welcome</h2><div class="muted">Employee workspace</div></div><button id="logoutBtn" class="btn small secondary">Logout</button></div></div>
-<div class="tabs"><button class="tab active" data-tab="attendance">Attendance</button><button class="tab" data-tab="reports">Daily Report</button><button class="tab" data-tab="sites">My Sites</button><button class="tab" data-tab="pending">Pending Sites</button><button class="tab" data-tab="materials">Material Need</button><button class="tab" data-tab="expenses">Site Expense</button></div>
-<section id="attendance" class="section active">
-<div class="panel"><h2>GPS Attendance</h2><div class="muted">Allow location access when prompted. Your check-in/out time and GPS coordinates are saved.</div><label for="attendanceSite">Select Site</label><select id="attendanceSite"><option value="">Select site (optional)</option></select><div class="grid"><button id="checkInBtn" class="btn">GPS Check In</button><button id="checkOutBtn" class="btn gold" disabled>GPS Check Out</button></div><div id="attendanceMsg" class="muted"></div></div>
-<div class="panel"><div class="toolbar"><h2>Recent Attendance</h2><button id="attendanceRefresh" class="btn small secondary">Refresh</button></div><div id="attendanceList" class="muted">Loading…</div></div>
-</section>
-<section id="reports" class="section">
+<div class="tabs"><button class="tab active" data-tab="reports">Daily Report</button><button class="tab" data-tab="sites">My Sites</button><button class="tab" data-tab="pending">Pending Sites</button><button class="tab" data-tab="materials">Material Need</button><button class="tab" data-tab="expenses">Site Expense</button></div>
+
+<section id="reports" class="section active">
 <div class="panel"><h2>Daily Work Report</h2><form id="reportForm"><label for="reportSite">Site</label><select id="reportSite" required><option value="">Select site</option></select><label for="workDate">Work Date</label><input id="workDate" type="date" required><label for="workDescription">Work Details</label><textarea id="workDescription" required maxlength="3000" placeholder="Describe today's work completed, pending work and issues…"></textarea><label for="workPhoto">Work Photo (optional)</label><input id="workPhoto" type="file" accept="image/*" capture="environment"><div class="muted">Photo is uploaded to the private company storage bucket.</div><button class="btn" id="reportSubmit">Submit Daily Report</button></form><div id="reportMsg" class="muted"></div></div>
 <div class="panel"><div class="toolbar"><h2>My Recent Reports</h2><button id="reportRefresh" class="btn small secondary">Refresh</button></div><div id="reportsList" class="muted">Loading…</div></div>
 </section>
@@ -53,7 +50,7 @@ label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,selec
 const SUPABASE_URL='https://bemjmqaubvykkhfmleei.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5vIEWlf16ymzIIgkscp9ww_Px3Az2qv';
 const PHOTO_BUCKET='employee-work-photos';const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let profile=null,sites=[],activeAttendance=null;const $=id=>document.getElementById(id);
+let profile=null,sites=[];const $=id=>document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function msg(id,text,type='muted'){$(id).className=type;$(id).textContent=text||''}
 function setTab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id))}
@@ -98,27 +95,6 @@ async function submitExpense(e){
  }catch(e){msg('expenseMsg',e.message,'error')}finally{$('expenseSubmit').disabled=false}
 }
 
-function getGPS(){return new Promise((resolve,reject)=>{if(!navigator.geolocation)return reject(new Error('GPS is not supported on this device.'));navigator.geolocation.getCurrentPosition(p=>resolve({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy}),e=>reject(new Error(e.message||'Could not get GPS location.')),{enableHighAccuracy:true,timeout:20000,maximumAge:0})})}
-async function loadAttendance(){
- const {data,error}=await sb.from('attendance').select('id,site_id,check_in,check_out,latitude,longitude,notes').eq('user_id',(await sb.auth.getUser()).data.user.id).order('check_in',{ascending:false}).limit(12);
- if(error){$('attendanceList').innerHTML='<p class="error">'+esc(error.message)+'</p>';return}
- activeAttendance=(data||[]).find(x=>!x.check_out)||null;$('checkInBtn').disabled=!!activeAttendance;$('checkOutBtn').disabled=!activeAttendance;
- $('attendanceList').innerHTML=(data||[]).length?(data||[]).map(a=>{let s=sites.find(x=>x.id===a.site_id);return '<article class="record"><strong>'+(s?esc(s.name):'Site not selected')+'</strong><p>In: '+esc(a.check_in?new Date(a.check_in).toLocaleString():'—')+' · Out: '+esc(a.check_out?new Date(a.check_out).toLocaleString():'Pending')+'</p><p>GPS: '+(a.latitude!=null?Number(a.latitude).toFixed(5)+', '+Number(a.longitude).toFixed(5):'—')+'</p></article>'}).join(''):'<p class="muted">No attendance records yet.</p>';
-}
-async function attendanceAction(kind){
- const btn=kind==='in'?'checkInBtn':'checkOutBtn';$(btn).disabled=true;msg('attendanceMsg','Getting GPS location…');
- try{
-  const gps=await getGPS(),user=(await sb.auth.getUser()).data.user;if(!user)throw new Error('Please login again.');
-  if(kind==='in'){
-   const payload={user_id:user.id,site_id:$('attendanceSite').value||null,check_in:new Date().toISOString(),latitude:gps.lat,longitude:gps.lng,notes:'GPS accuracy: '+Math.round(gps.accuracy)+' m'};
-   const {error}=await sb.from('attendance').insert(payload);if(error)throw error;msg('attendanceMsg','GPS check-in saved successfully.','ok');
-  }else{
-   if(!activeAttendance)throw new Error('No active check-in found.');
-   const {error}=await sb.from('attendance').update({check_out:new Date().toISOString(),notes:'GPS checkout: '+gps.lat+','+gps.lng+'; accuracy '+Math.round(gps.accuracy)+' m'}).eq('id',activeAttendance.id).eq('user_id',user.id);if(error)throw error;msg('attendanceMsg','GPS check-out saved successfully.','ok');
-  }
-  await loadAttendance();
- }catch(e){msg('attendanceMsg',e.message,'error');$(btn).disabled=false}
-}
 async function loadReports(){
  const user=(await sb.auth.getUser()).data.user;const {data,error}=await sb.from('employee_daily_reports').select('id,site_id,work_date,description,photo_path,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(10);
  if(error){$('reportsList').innerHTML='<p class="error">'+esc(error.message)+'</p>';return}
@@ -145,12 +121,12 @@ async function login(e){
  const {data:p,error:pe}=await sb.from('profiles').select('full_name,role,is_active,module_permissions').eq('id',data.user.id).single();if(pe)throw pe;
  if(!p||!p.is_active)throw new Error('This account is inactive.');if(p.role!=='employee')throw new Error('This login is not an Employee account.');
  profile=p;$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('employeeName').textContent=p.full_name||'Employee';$('welcome').textContent='Welcome, '+(p.full_name||'Employee');$('workDate').value=new Date().toISOString().slice(0,10);
- await loadSites();await loadAttendance();await loadReports();await loadMaterialRequests();await loadSiteExpenses();
+ await loadSites();await loadReports();await loadMaterialRequests();await loadSiteExpenses();
  }catch(err){msg('loginError',err.message||'Login failed','error');await sb.auth.signOut().catch(()=>{})}
  finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Login Securely'}
 }
-async function logout(){await sb.auth.signOut();profile=null;activeAttendance=null;$('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('password').value=''}
-$('loginForm').addEventListener('submit',login);$('logoutBtn').addEventListener('click',logout);$('sitesRefresh').addEventListener('click',async()=>{await loadSites();await loadAttendance()});$('attendanceRefresh').addEventListener('click',loadAttendance);$('reportRefresh').addEventListener('click',loadReports);$('checkInBtn').addEventListener('click',()=>attendanceAction('in'));$('checkOutBtn').addEventListener('click',()=>attendanceAction('out'));$('reportForm').addEventListener('submit',submitReport);$('materialForm').addEventListener('submit',submitMaterial);$('expenseForm').addEventListener('submit',submitExpense);$('pendingRefresh').addEventListener('click',async()=>{await loadSites();renderPendingSites()});$('materialRefresh').addEventListener('click',loadMaterialRequests);$('expenseRefresh').addEventListener('click',loadSiteExpenses);
+async function logout(){await sb.auth.signOut();profile=null;$('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('password').value=''}
+$('loginForm').addEventListener('submit',login);$('logoutBtn').addEventListener('click',logout);$('sitesRefresh').addEventListener('click',loadSites);$('reportRefresh').addEventListener('click',loadReports);$('reportForm').addEventListener('submit',submitReport);$('materialForm').addEventListener('submit',submitMaterial);$('expenseForm').addEventListener('submit',submitExpense);$('pendingRefresh').addEventListener('click',async()=>{await loadSites();renderPendingSites()});$('materialRefresh').addEventListener('click',loadMaterialRequests);$('expenseRefresh').addEventListener('click',loadSiteExpenses);
 let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').classList.remove('hidden')});$('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').classList.add('hidden')});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
 </script></body></html>
