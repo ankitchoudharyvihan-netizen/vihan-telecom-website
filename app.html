@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIHAN Telecom Services</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f3f5fa;color:#17243b}
+header{background:#071b3b;color:white;padding:22px}
+header h2{margin:0;color:#e2b85c}
+header p{margin:6px 0 0;color:#c5d2e5}
+nav{background:#102d53;padding:12px;display:flex;gap:9px;flex-wrap:wrap}
+button{border:0;border-radius:7px;padding:11px 15px;background:#d9ad55;color:#10213a;font-weight:bold;cursor:pointer}
+nav button{background:#203e65;color:white}
+main{padding:18px;max-width:1100px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.card,.panel{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 10px #17243b12;margin-bottom:15px}
+.card small{color:#69788f}
+.card h2{margin:9px 0;color:#17365e}
+h3{color:#17365e}
+input,select{width:100%;padding:12px;border:1px solid #d5dce7;border-radius:7px;margin:6px 0 12px}
+label{font-size:13px;font-weight:bold}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+table{width:100%;border-collapse:collapse;min-width:500px}
+td,th{padding:11px;border-bottom:1px solid #e7eaf0;text-align:left;font-size:13px}
+.tablewrap{overflow-x:auto}
+.section{display:none}
+.section.active{display:block}
+.muted{color:#77849a;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h2>VIHAN TELECOM SERVICES</h2>
+<p>YOUR CONNECTIVITY. OUR RESPONSIBILITY.</p>
+</header>
+<nav>
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('sites')">Sites</button>
+<button onclick="show('employees')">Employees</button>
+<button onclick="show('travel')">Vehicle KM</button>
+<button onclick="show('inventory')">Inventory</button>
+</nav>
+<main>
+<section id="dashboard" class="section active">
+<h2>Management Dashboard</h2>
+<div class="cards">
+<div class="card"><small>Total Sites</small><h2 id="siteCount">0</h2></div>
+<div class="card"><small>Employees</small><h2 id="empCount">0</h2></div>
+<div class="card"><small>Travel KM</small><h2 id="kmCount">0</h2></div>
+<div class="card"><small>Inventory Items</small><h2 id="stockCount">0</h2></div>
+</div>
+<div class="panel">
+<h3>VIHAN Operations</h3>
+<p>Manage telecom sites, employees, vehicle kilometres and warehouse stock.</p>
+</div>
+</section>
+
+<section id="sites" class="section">
+<h2>Site Management</h2>
+<div class="panel">
+<div class="formgrid">
+<div><label>Site Name</label><input id="siteName"></div>
+<div><label>Site ID</label><input id="siteId"></div>
+<div><label>Address</label><input id="siteAddress"></div>
+<div><label>Latitude</label><input id="lat" type="number" step="any"></div>
+<div><label>Longitude</label><input id="lng" type="number" step="any"></div>
+<div><label>Site Status</label><select id="siteStatus"><option>Pending</option><option>Ongoing</option><option>Completed</option><option>Hold</option></select></div>
+</div>
+<button onclick="addSite()">Save Site</button>
+<button onclick="gps()">Get GPS Location</button>
+</div>
+<div class="panel tablewrap"><table><thead><tr><th>Site</th><th>ID</th><th>Location</th><th>Status</th></tr></thead><tbody id="siteRows"></tbody></table></div>
+</section>
+
+<section id="employees" class="section">
+<h2>Employee Management</h2>
+<div class="panel">
+<label>Employee Name</label><input id="empName">
+<label>Mobile Number</label><input id="empMobile" type="tel">
+<label>Designation</label><input id="empRole">
+<button onclick="addEmployee()">Save Employee</button>
+</div>
+<div class="panel tablewrap"><table><thead><tr><th>Name</th><th>Mobile</th><th>Designation</th></tr></thead><tbody id="empRows"></tbody></table></div>
+</section>
+
+<section id="travel" class="section">
+<h2>Employee Vehicle KM Tracking</h2>
+<div class="panel">
+<div class="formgrid">
+<div><label>Employee Name</label><input id="travelEmp"></div>
+<div><label>Vehicle Type</label><select id="vehicle"><option>Bike</option><option>Car</option></select></div>
+<div><label>Vehicle Number</label><input id="vehicleNo"></div>
+<div><label>Date</label><input id="travelDate" type="date"></div>
+<div><label>Starting KM</label><input id="startKM" type="number"></div>
+<div><label>Closing KM</label><input id="endKM" type="number"></div>
+<div><label>From Location</label><input id="fromLoc"></div>
+<div><label>To Location</label><input id="toLoc"></div>
+<div><label>Site Name / ID</label><input id="travelSite"></div>
+</div>
+<button onclick="addTravel()">Save KM Record</button>
+</div>
+<div class="panel">
+<h3>Travel Records</h3>
+<div class="tablewrap"><table><thead><tr><th>Employee</th><th>Vehicle</th><th>Date</th><th>Start KM</th><th>End KM</th><th>Total KM</th><th>Route</th></tr></thead><tbody id="travelRows"></tbody></table></div>
+</div>
+</section>
+
+<section id="inventory" class="section">
+<h2>Warehouse Inventory</h2>
+<div class="panel">
+<label>Material Name</label><input id="material">
+<label>Quantity</label><input id="quantity" type="number">
+<label>Movement</label><select id="movement"><option>Stock In</option><option>Stock Out</option></select>
+<button onclick="addStock()">Update Inventory</button>
+</div>
+<div class="panel tablewrap"><table><thead><tr><th>Material</th><th>Current Stock</th></tr></thead><tbody id="stockRows"></tbody></table></div>
+</section>
+<p class="muted">VIHAN Telecom Services | Management Portal</p>
+</main>
+<script>
+const get=(id)=>document.getElementById(id);
+let sites=[],employees=[],travels=[],stock={};
+function show(id){
+document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+get(id).classList.add('active');
+}
+function addSite(){
+let n=get('siteName').value,id=get('siteId').value;
+if(!n||!id)return alert('Enter Site Name and Site ID');
+sites.push({n,id,lat:get('lat').value,lng:get('lng').value,status:get('siteStatus').value});
+get('siteRows').innerHTML=sites.map(s=>`<tr><td>${safe(s.n)}</td><td>${safe(s.id)}</td><td>${safe(s.lat)}, ${safe(s.lng)}</td><td>${safe(s.status)}</td></tr>`).join('');
+get('siteCount').textContent=sites.length;
+}
+function gps(){
+if(!navigator.geolocation)return alert('GPS not supported');
+navigator.geolocation.getCurrentPosition(p=>{
+get('lat').value=p.coords.latitude;
+get('lng').value=p.coords.longitude;
+},()=>alert('Please allow location access'));
+}
+function addEmployee(){
+let n=get('empName').value;
+if(!n)return alert('Enter employee name');
+employees.push({n,m:get('empMobile').value,r:get('empRole').value});
+get('empRows').innerHTML=employees.map(e=>`<tr><td>${safe(e.n)}</td><td>${safe(e.m)}</td><td>${safe(e.r)}</td></tr>`).join('');
+get('empCount').textContent=employees.length;
+}
+function addTravel(){
+let a=Number(get('startKM').value),b=Number(get('endKM').value);
+if(!get('travelEmp').value||get('startKM').value===''||get('endKM').value===''||b<a)return alert('Enter valid employee and KM readings');
+travels.push({e:get('travelEmp').value,v:get('vehicle').value,d:get('travelDate').value,a,b,km:b-a,route:get('fromLoc').value+' - '+get('toLoc').value});
+get('travelRows').innerHTML=travels.map(t=>`<tr><td>${safe(t.e)}</td><td>${safe(t.v)}</td><td>${safe(t.d)}</td><td>${t.a}</td><td>${t.b}</td><td>${t.km}</td><td>${safe(t.route)}</td></tr>`).join('');
+get('kmCount').textContent=travels.reduce((s,t)=>s+t.km,0);
+}
+function addStock(){
+let n=get('material').value,q=Number(get('quantity').value);
+if(!n||q<=0)return alert('Enter valid material and quantity');
+stock[n]=(stock[n]||0)+(get('movement').value==='Stock In'?q:-q);
+if(stock[n]<0){stock[n]+=get('movement').value==='Stock In'?0:q;return alert('Insufficient stock');}
+get('stockRows').innerHTML=Object.entries(stock).map(([n,q])=>`<tr><td>${safe(n)}</td><td>${q}</td></tr>`).join('');
+get('stockCount').textContent=Object.keys(stock).length;
+}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
+</body>
+</html>
