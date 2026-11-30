@@ -34,7 +34,7 @@ label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,selec
 <div class="grid"><div><label for="materialQty">Quantity</label><input id="materialQty" type="number" min="0.01" step="0.01" required></div><div><label for="materialUnit">Unit</label><select id="materialUnit"><option>Nos</option><option>Meter</option><option>Kg</option><option>Set</option><option>Box</option><option>Roll</option><option>Packet</option><option>Other</option></select></div></div>
 <label for="materialDetails">Requirement Details</label><textarea id="materialDetails" maxlength="1500" placeholder="Specification, urgency or reason"></textarea>
 <button class="btn" id="materialSubmit">Submit Material Requirement</button></form><div id="materialMsg" class="muted"></div></div>
-<div class="panel"><div class="toolbar"><h2>My Material Requests</h2><button id="materialRefresh" class="btn small secondary">Refresh</button></div><div id="materialsList" class="muted">Loading…</div></div></section>
+<div class="panel"><div class="toolbar"><h2>My Material Requests</h2><button id="materialRefresh" class="btn small secondary">Refresh</button></div><div id="materialsList" class="muted">Loading…</div></div><div class="panel"><h2>Record Material Used</h2><div class="muted">Only approved material allocations can be used. Remaining quantity updates automatically.</div><form id="usageForm"><label for="usageRequest">Site Material</label><select id="usageRequest" required><option value="">Select approved site material</option></select><div class="grid"><div><label for="usageQty">Used Quantity</label><input id="usageQty" type="number" min="0.01" step="0.01" required></div><div><label for="usageDate">Usage Date</label><input id="usageDate" type="date" required></div></div><label for="usageNote">Work / Usage Details</label><textarea id="usageNote" maxlength="1000" placeholder="Where and why material was used"></textarea><button class="btn" id="usageSubmit">Save Material Usage</button></form><div id="usageMsg" class="muted"></div></div><div class="panel"><div class="toolbar"><h2>Site Material Balance</h2><button id="usageRefresh" class="btn small secondary">Refresh</button></div><div id="siteBalanceList" class="muted">Loading…</div></div></section>
 <section id="expenses" class="section">
 <div class="panel"><h2>Site Expense Entry</h2><form id="expenseForm">
 <label for="expenseSite">Select Site</label><select id="expenseSite" required><option value="">Select site</option></select>
@@ -82,6 +82,22 @@ async function submitMaterial(e){
  const {error}=await sb.from('site_material_requests').insert(payload);if(error)throw error;$('materialForm').reset();msg('materialMsg','Material requirement submitted successfully.','ok');await loadMaterialRequests();
  }catch(e){msg('materialMsg',e.message,'error')}finally{$('materialSubmit').disabled=false}
 }
+let approvedAllocations=[];
+async function loadSiteInventory(){
+ const list=$('siteBalanceList');if(!list)return;list.innerHTML='<p class="muted">Loading site balances…</p>';
+ const {data:allocations,error}=await sb.from('site_material_requests').select('id,site_id,material_name,quantity,unit').eq('status','Approved').order('created_at',{ascending:false}).limit(500);
+ if(error){list.innerHTML='<p class="error">'+esc(error.message)+'</p>';return}
+ approvedAllocations=allocations||[];const ids=approvedAllocations.map(x=>x.id);let usage=[];
+ if(ids.length){const {data,error:usageError}=await sb.from('site_material_usage').select('request_id,used_quantity').in('request_id',ids);if(usageError){list.innerHTML='<p class="error">'+esc(usageError.message)+'</p>';return}usage=data||[]}
+ const used={};usage.forEach(x=>used[x.request_id]=(used[x.request_id]||0)+Number(x.used_quantity||0));
+ $('usageRequest').innerHTML='<option value="">Select approved site material</option>'+approvedAllocations.map(r=>{const site=sites.find(x=>x.id===r.site_id),remaining=Math.max(0,Number(r.quantity)-(used[r.id]||0));return '<option value="'+esc(r.id)+'" '+(remaining<=0?'disabled':'')+'>'+esc(site?.name||'Site')+' · '+esc(r.material_name)+' · Balance '+remaining+' '+esc(r.unit)+'</option>'}).join('');
+ list.innerHTML=approvedAllocations.length?approvedAllocations.map(r=>{const site=sites.find(x=>x.id===r.site_id),u=used[r.id]||0,remaining=Math.max(0,Number(r.quantity)-u);return '<article class="record"><strong>'+esc(site?.name||'Site')+' · '+esc(r.material_name)+'</strong><p>Allocated: '+esc(r.quantity)+' '+esc(r.unit)+' · Used: '+u+' '+esc(r.unit)+'</p><p><b>Balance: '+remaining+' '+esc(r.unit)+'</b></p></article>'}).join(''):'<p class="muted">No approved material allocation yet.</p>';
+}
+async function submitUsage(e){
+ e.preventDefault();$('usageSubmit').disabled=true;msg('usageMsg','Saving material usage…');
+ try{const user=(await sb.auth.getUser()).data.user;const payload={request_id:$('usageRequest').value,user_id:user.id,used_quantity:Number($('usageQty').value),usage_date:$('usageDate').value,note:$('usageNote').value.trim()||null};const {error}=await sb.from('site_material_usage').insert(payload);if(error)throw error;$('usageForm').reset();$('usageDate').value=new Date().toISOString().slice(0,10);msg('usageMsg','Material usage saved. Site balance updated.','ok');await loadSiteInventory();}
+ catch(e){msg('usageMsg',e.message,'error')}finally{$('usageSubmit').disabled=false}
+}
 async function loadSiteExpenses(){
  const user=(await sb.auth.getUser()).data.user;const {data,error}=await sb.from('site_expenses').select('id,site_id,expense_date,category,amount,description,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);
  if(error){$('expensesList').innerHTML='<p class="error">'+esc(error.message)+'</p>';return}
@@ -120,12 +136,12 @@ async function login(e){
  const {data:p,error:pe}=await sb.from('profiles').select('full_name,role,is_active,module_permissions').eq('id',data.user.id).single();if(pe)throw pe;
  if(!p||!p.is_active)throw new Error('This account is inactive.');if(p.role!=='employee')throw new Error('This login is not an Employee account.');
  profile=p;$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('employeeName').textContent=p.full_name||'Employee';$('welcome').textContent='Welcome, '+(p.full_name||'Employee');$('workDate').value=new Date().toISOString().slice(0,10);
- await loadSites();await loadReports();await loadMaterialRequests();await loadSiteExpenses();
+ await loadSites();await loadReports();await loadMaterialRequests();await loadSiteInventory();await loadSiteExpenses();
  }catch(err){msg('loginError',err.message||'Login failed','error');await sb.auth.signOut().catch(()=>{})}
  finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Login Securely'}
 }
 async function logout(){await sb.auth.signOut();profile=null;$('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('password').value=''}
-$('loginForm').addEventListener('submit',login);$('logoutBtn').addEventListener('click',logout);$('sitesRefresh').addEventListener('click',loadSites);$('reportRefresh').addEventListener('click',loadReports);$('reportForm').addEventListener('submit',submitReport);$('materialForm').addEventListener('submit',submitMaterial);$('expenseForm').addEventListener('submit',submitExpense);$('pendingRefresh').addEventListener('click',async()=>{await loadSites();renderPendingSites()});$('materialRefresh').addEventListener('click',loadMaterialRequests);$('expenseRefresh').addEventListener('click',loadSiteExpenses);
+$('loginForm').addEventListener('submit',login);$('logoutBtn').addEventListener('click',logout);$('sitesRefresh').addEventListener('click',loadSites);$('reportRefresh').addEventListener('click',loadReports);$('reportForm').addEventListener('submit',submitReport);$('materialForm').addEventListener('submit',submitMaterial);$('usageForm').addEventListener('submit',submitUsage);$('usageRefresh').addEventListener('click',loadSiteInventory);$('expenseForm').addEventListener('submit',submitExpense);$('pendingRefresh').addEventListener('click',async()=>{await loadSites();renderPendingSites()});$('materialRefresh').addEventListener('click',loadMaterialRequests);$('usageDate').value=new Date().toISOString().slice(0,10);$('expenseRefresh').addEventListener('click',loadSiteExpenses);
 let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').classList.remove('hidden')});$('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').classList.add('hidden')});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
 </script></body></html>
