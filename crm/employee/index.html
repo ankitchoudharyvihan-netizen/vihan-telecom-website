@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1932">
+<meta name="description" content="Vihan Telecom Services employee portal">
+<link rel="manifest" href="./manifest.json">
+<title>Vihan Employee App</title>
+<style>
+:root{--navy:#0b1932;--blue:#1768c4;--gold:#d8b25f;--bg:#f3f6fb;--ink:#20304a;--muted:#718096;--line:#e4eaf2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}button,input{font:inherit}.hidden{display:none!important}
+header{background:linear-gradient(130deg,#07152f,#123d77);color:#fff;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+.brand{font-size:12px;letter-spacing:2px;color:#f0d18b;font-weight:700}.headrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}h1{font-size:24px;margin:0}.sub{font-size:13px;color:#d5e1f2;margin-top:7px}
+main{max-width:680px;margin:0 auto;padding:18px 14px 40px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 5px 18px #142b4d0a}
+h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input{width:100%;padding:13px;border:1px solid #d8e0eb;border-radius:10px;outline:none}input:focus{border-color:var(--blue)}
+.btn{border:0;border-radius:10px;padding:13px 16px;font-weight:700;background:var(--blue);color:white;width:100%;margin-top:14px}.btn.secondary{background:#eaf1fb;color:#164b89}.btn.small{width:auto;margin:0;padding:9px 12px;font-size:12px}
+.error{color:#b42318;font-size:13px;margin-top:10px}.site{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}.siteTop{display:flex;justify-content:space-between;gap:10px}.site strong{font-size:15px}.site p{margin:7px 0 0;font-size:13px;color:var(--muted)}.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#edf3fb;color:#244d7d;white-space:nowrap;height:max-content}.pill.done{background:#e6f6ee;color:#18734b}.pill.progress{background:#fff3d9;color:#93610c}
+.toolbar{display:flex;gap:8px;align-items:center}.toolbar input{flex:1}.foot{text-align:center;color:#8995a7;font-size:11px;padding:18px}
+</style>
+</head>
+<body>
+<header><div class="brand">VIHAN TELECOM SERVICES</div><div class="headrow"><div><h1>Employee App</h1><div class="sub" id="welcome">Secure employee workspace</div></div><button id="installBtn" class="btn small secondary hidden" type="button">Install App</button></div></header>
+<main>
+<section id="loginPanel" class="panel">
+<h2>Employee Login</h2><div class="muted">Use the email and password provided by your administrator.</div>
+<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required placeholder="Employee email"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"><button class="btn" id="loginBtn">Login Securely</button></form><div id="loginError" class="error"></div>
+</section>
+<section id="appPanel" class="hidden">
+<div class="panel"><div class="headrow"><div><h2 id="employeeName">Welcome</h2><div class="muted">Employee workspace</div></div><button id="logoutBtn" class="btn small secondary">Logout</button></div></div>
+<div class="panel"><div class="toolbar"><h2 style="margin:0;flex:1">Sites</h2><button id="refreshBtn" class="btn small secondary">Refresh</button></div><div class="muted" style="margin-top:8px">Sites visible to your employee account.</div><div id="sitesList"><p class="muted">Loading sites…</p></div><div id="sitesError" class="error"></div></div>
+<div class="panel"><h2>More employee tools</h2><div class="muted">Attendance, GPS check-in, work photos and daily reports will be enabled after employee-to-profile mapping and permissions are configured in the database.</div></div>
+</section>
+<div class="foot">Vihan Telecom Services · Employee Portal</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://bemjmqaubvykkhfmleei.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5vIEWlf16ymzIIgkscp9ww_Px3Az2qv';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let profile=null;
+const $=id=>document.getElementById(id);
+function showError(id,msg){$(id).textContent=msg||''}
+async function loadSites(){
+ $('sitesList').innerHTML='<p class="muted">Loading sites…</p>';showError('sitesError','');
+ const {data,error}=await sb.from('sites').select('id,client,name,code,address,status,allocation_date,completion_date').order('created_at',{ascending:false});
+ if(error){$('sitesList').innerHTML='';showError('sitesError',error.message+' — Ask admin to enable Sites view permission.');return}
+ if(!data?.length){$('sitesList').innerHTML='<p class="muted">No sites available for this account yet.</p>';return}
+ $('sitesList').innerHTML=data.map(s=>{const status=s.status||'Pending';const cls=status==='Completed'?'done':status==='In Progress'?'progress':'';return '<article class="site"><div class="siteTop"><strong>'+esc(s.name)+'</strong><span class="pill '+cls+'">'+esc(status)+'</span></div><p>Site Code: '+esc(s.code)+' · '+esc(s.client)+'</p>'+(s.address?'<p>'+esc(s.address)+'</p>':'')+'<p>Allocation: '+esc(s.allocation_date||'—')+' · Completion: '+esc(s.completion_date||'—')+'</p></article>'}).join('');
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function login(e){
+ e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';showError('loginError','');
+ try{
+  const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;
+  const {data:p,error:pe}=await sb.from('profiles').select('full_name,role,is_active,module_permissions').eq('id',data.user.id).single();if(pe)throw pe;
+  if(!p||!p.is_active)throw new Error('This account is inactive.');
+  if(p.role!=='employee')throw new Error('This login is not an Employee account.');
+  profile=p;$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('employeeName').textContent=p.full_name||'Employee';$('welcome').textContent='Welcome, '+(p.full_name||'Employee');await loadSites();
+ }catch(err){showError('loginError',err.message||'Login failed');await sb.auth.signOut().catch(()=>{})}
+ finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Login Securely'}
+}
+async function logout(){await sb.auth.signOut();profile=null;$('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('password').value=''}
+$('loginForm').addEventListener('submit',login);$('logoutBtn').addEventListener('click',logout);$('refreshBtn').addEventListener('click',loadSites);
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').classList.remove('hidden')});
+$('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').classList.add('hidden')});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
+</script>
+</body></html>
