@@ -59,8 +59,7 @@ async function loadSites(){
  $('sitesList').innerHTML='<p class="muted">Loading sites…</p>';msg('sitesError','');
  const {data,error}=await sb.from('sites').select('id,client,name,code,address,status,allocation_date,completion_date').order('created_at',{ascending:false});
  if(error){$('sitesList').innerHTML='';msg('sitesError',error.message+' — Ask admin to enable Sites view permission.','error');return}
- sites=data||[];const opts='<option value="">Select site (optional)</option>'+sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.code)+'</option>').join('');
- $('attendanceSite').innerHTML=opts;$('reportSite').innerHTML='<option value="">Select site</option>'+sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.code)+'</option>').join('');
+ sites=data||[];$('reportSite').innerHTML='<option value="">Select site</option>'+sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.code)+'</option>').join('');
  const reqOpts='<option value="">Select site</option>'+sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.code)+'</option>').join('');
  $('materialSite').innerHTML=reqOpts;$('expenseSite').innerHTML=reqOpts;renderPendingSites();
  if(!sites.length){$('sitesList').innerHTML='<p class="muted">No sites available.</p>';return}
