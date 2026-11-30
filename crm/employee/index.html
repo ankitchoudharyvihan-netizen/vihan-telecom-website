@@ -19,7 +19,7 @@ label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,selec
 <form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required placeholder="Employee email"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"><button class="btn" id="loginBtn">Login Securely</button></form><div id="loginError" class="error"></div></section>
 <section id="appPanel" class="hidden">
 <div class="panel"><div class="headrow"><div><h2 id="employeeName">Welcome</h2><div class="muted">Employee workspace</div></div><button id="logoutBtn" class="btn small secondary">Logout</button></div></div>
-<div class="tabs"><button class="tab active" data-tab="attendance">Attendance</button><button class="tab" data-tab="reports">Daily Report</button><button class="tab" data-tab="sites">My Sites</button></div>
+<div class="tabs"><button class="tab active" data-tab="attendance">Attendance</button><button class="tab" data-tab="reports">Daily Report</button><button class="tab" data-tab="sites">My Sites</button><button class="tab" data-tab="pending">Pending Sites</button><button class="tab" data-tab="materials">Material Need</button><button class="tab" data-tab="expenses">Site Expense</button></div>
 <section id="attendance" class="section active">
 <div class="panel"><h2>GPS Attendance</h2><div class="muted">Allow location access when prompted. Your check-in/out time and GPS coordinates are saved.</div><label for="attendanceSite">Select Site</label><select id="attendanceSite"><option value="">Select site (optional)</option></select><div class="grid"><button id="checkInBtn" class="btn">GPS Check In</button><button id="checkOutBtn" class="btn gold" disabled>GPS Check Out</button></div><div id="attendanceMsg" class="muted"></div></div>
 <div class="panel"><div class="toolbar"><h2>Recent Attendance</h2><button id="attendanceRefresh" class="btn small secondary">Refresh</button></div><div id="attendanceList" class="muted">Loading…</div></div>
@@ -28,7 +28,25 @@ label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,selec
 <div class="panel"><h2>Daily Work Report</h2><form id="reportForm"><label for="reportSite">Site</label><select id="reportSite" required><option value="">Select site</option></select><label for="workDate">Work Date</label><input id="workDate" type="date" required><label for="workDescription">Work Details</label><textarea id="workDescription" required maxlength="3000" placeholder="Describe today's work completed, pending work and issues…"></textarea><label for="workPhoto">Work Photo (optional)</label><input id="workPhoto" type="file" accept="image/*" capture="environment"><div class="muted">Photo is uploaded to the private company storage bucket.</div><button class="btn" id="reportSubmit">Submit Daily Report</button></form><div id="reportMsg" class="muted"></div></div>
 <div class="panel"><div class="toolbar"><h2>My Recent Reports</h2><button id="reportRefresh" class="btn small secondary">Refresh</button></div><div id="reportsList" class="muted">Loading…</div></div>
 </section>
-<section id="sites" class="section"><div class="panel"><div class="toolbar"><h2>Sites</h2><button id="sitesRefresh" class="btn small secondary">Refresh</button></div><div class="muted" style="margin-top:7px">Sites available to your employee account.</div><div id="sitesList">Loading…</div><div id="sitesError" class="error"></div></div></section>
+<section id="sites" class="section"><div class="panel"><div class="toolbar"><h2>Sites</h2><button id="sitesRefresh" class="btn small secondary">Refresh</button></div><div class="muted" style="margin-top:7px">Sites available to your employee account.</div><div id="sitesList">Loading…</div><div id="sitesError" class="error"></div></div>
+<section id="pending" class="section"><div class="panel"><div class="toolbar"><h2>Pending Sites</h2><button id="pendingRefresh" class="btn small secondary">Refresh</button></div><div class="muted">Sites not yet marked Completed.</div><div id="pendingList">Loading…</div></div></section>
+<section id="materials" class="section">
+<div class="panel"><h2>Site-wise Material Requirement</h2><form id="materialForm">
+<label for="materialSite">Select Site</label><select id="materialSite" required><option value="">Select site</option></select>
+<label for="materialName">Material Name</label><input id="materialName" required maxlength="120" placeholder="e.g. GI Pipe, Cable, Earthing Strip">
+<div class="grid"><div><label for="materialQty">Quantity</label><input id="materialQty" type="number" min="0.01" step="0.01" required></div><div><label for="materialUnit">Unit</label><select id="materialUnit"><option>Nos</option><option>Meter</option><option>Kg</option><option>Set</option><option>Box</option><option>Roll</option><option>Packet</option><option>Other</option></select></div></div>
+<label for="materialDetails">Requirement Details</label><textarea id="materialDetails" maxlength="1500" placeholder="Specification, urgency or reason"></textarea>
+<button class="btn" id="materialSubmit">Submit Material Requirement</button></form><div id="materialMsg" class="muted"></div></div>
+<div class="panel"><div class="toolbar"><h2>My Material Requests</h2><button id="materialRefresh" class="btn small secondary">Refresh</button></div><div id="materialsList" class="muted">Loading…</div></div></section>
+<section id="expenses" class="section">
+<div class="panel"><h2>Site Expense Entry</h2><form id="expenseForm">
+<label for="expenseSite">Select Site</label><select id="expenseSite" required><option value="">Select site</option></select>
+<div class="grid"><div><label for="expenseDate">Expense Date</label><input id="expenseDate" type="date" required></div><div><label for="expenseAmount">Amount (₹)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required></div></div>
+<label for="expenseCategory">Expense Category</label><select id="expenseCategory" required><option value="">Select category</option><option>Travel / Fuel</option><option>Labour</option><option>Food</option><option>Loading / Unloading</option><option>Material Purchase</option><option>Permission / Consultancy</option><option>Repair / Maintenance</option><option>Other</option></select>
+<label for="expenseDetails">Expense Details</label><textarea id="expenseDetails" maxlength="1500" required placeholder="Enter expense details"></textarea>
+<button class="btn" id="expenseSubmit">Submit Site Expense</button></form><div id="expenseMsg" class="muted"></div></div>
+<div class="panel"><div class="toolbar"><h2>My Site Expenses</h2><button id="expenseRefresh" class="btn small secondary">Refresh</button></div><div id="expensesList" class="muted">Loading…</div></div></section>
+
 </section><div class="foot">Vihan Telecom Services · Employee Mobile App</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -46,9 +64,40 @@ async function loadSites(){
  if(error){$('sitesList').innerHTML='';msg('sitesError',error.message+' — Ask admin to enable Sites view permission.','error');return}
  sites=data||[];const opts='<option value="">Select site (optional)</option>'+sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.code)+'</option>').join('');
  $('attendanceSite').innerHTML=opts;$('reportSite').innerHTML='<option value="">Select site</option>'+sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.code)+'</option>').join('');
+ const reqOpts='<option value="">Select site</option>'+sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.code)+'</option>').join('');
+ $('materialSite').innerHTML=reqOpts;$('expenseSite').innerHTML=reqOpts;renderPendingSites();
  if(!sites.length){$('sitesList').innerHTML='<p class="muted">No sites available.</p>';return}
  $('sitesList').innerHTML=sites.map(s=>{let st=s.status||'Pending',cls=st==='Completed'?'done':st==='In Progress'?'progress':'';return '<article class="site"><div class="siteTop"><strong>'+esc(s.name)+'</strong><span class="pill '+cls+'">'+esc(st)+'</span></div><p>Site Code: '+esc(s.code)+' · '+esc(s.client)+'</p>'+(s.address?'<p>'+esc(s.address)+'</p>':'')+'<p>Allocation: '+esc(s.allocation_date||'—')+' · Completion: '+esc(s.completion_date||'—')+'</p></article>'}).join('');
 }
+
+function renderPendingSites(){
+ const pending=sites.filter(s=>s.status!=='Completed');
+ $('pendingList').innerHTML=pending.length?pending.map(s=>'<article class="site"><div class="siteTop"><strong>'+esc(s.name)+'</strong><span class="pill '+(s.status==='In Progress'?'progress':'')+'">'+esc(s.status||'Pending')+'</span></div><p>Site Code: '+esc(s.code)+' · '+esc(s.client)+'</p>'+(s.address?'<p>'+esc(s.address)+'</p>':'')+'<p>Allocation: '+esc(s.allocation_date||'—')+'</p></article>').join(''):'<p class="muted">No pending sites. All sites are completed.</p>';
+}
+async function loadMaterialRequests(){
+ const user=(await sb.auth.getUser()).data.user;
+ const {data,error}=await sb.from('site_material_requests').select('id,site_id,material_name,quantity,unit,details,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);
+ if(error){$('materialsList').innerHTML='<p class="error">'+esc(error.message)+'</p>';return}
+ $('materialsList').innerHTML=data?.length?data.map(r=>{const site=sites.find(x=>x.id===r.site_id);return '<article class="record"><strong>'+esc(r.material_name)+'</strong> <span class="pill">'+esc(r.status||'Pending')+'</span><p>Site: '+esc(site?.name||'Site')+' · Qty: '+esc(r.quantity)+' '+esc(r.unit)+'</p><p>'+esc(r.details||'No extra details')+'</p><p>'+esc(new Date(r.created_at).toLocaleString())+'</p></article>'}).join(''):'<p class="muted">No material requests submitted yet.</p>';
+}
+async function submitMaterial(e){
+ e.preventDefault();$('materialSubmit').disabled=true;msg('materialMsg','Submitting material requirement…');
+ try{const user=(await sb.auth.getUser()).data.user;const payload={user_id:user.id,site_id:$('materialSite').value,material_name:$('materialName').value.trim(),quantity:Number($('materialQty').value),unit:$('materialUnit').value,details:$('materialDetails').value.trim()};
+ const {error}=await sb.from('site_material_requests').insert(payload);if(error)throw error;$('materialForm').reset();msg('materialMsg','Material requirement submitted successfully.','ok');await loadMaterialRequests();
+ }catch(e){msg('materialMsg',e.message,'error')}finally{$('materialSubmit').disabled=false}
+}
+async function loadSiteExpenses(){
+ const user=(await sb.auth.getUser()).data.user;const {data,error}=await sb.from('site_expenses').select('id,site_id,expense_date,category,amount,description,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);
+ if(error){$('expensesList').innerHTML='<p class="error">'+esc(error.message)+'</p>';return}
+ $('expensesList').innerHTML=data?.length?data.map(r=>{const site=sites.find(x=>x.id===r.site_id);return '<article class="record"><strong>₹'+Number(r.amount).toLocaleString('en-IN')+' · '+esc(r.category)+'</strong> <span class="pill">'+esc(r.status||'Pending')+'</span><p>Site: '+esc(site?.name||'Site')+' · Date: '+esc(r.expense_date)+'</p><p>'+esc(r.description)+'</p></article>'}).join(''):'<p class="muted">No site expenses submitted yet.</p>';
+}
+async function submitExpense(e){
+ e.preventDefault();$('expenseSubmit').disabled=true;msg('expenseMsg','Submitting site expense…');
+ try{const user=(await sb.auth.getUser()).data.user;const payload={user_id:user.id,site_id:$('expenseSite').value,expense_date:$('expenseDate').value,category:$('expenseCategory').value,amount:Number($('expenseAmount').value),description:$('expenseDetails').value.trim()};
+ const {error}=await sb.from('site_expenses').insert(payload);if(error)throw error;$('expenseForm').reset();$('expenseDate').value=new Date().toISOString().slice(0,10);msg('expenseMsg','Site expense submitted successfully.','ok');await loadSiteExpenses();
+ }catch(e){msg('expenseMsg',e.message,'error')}finally{$('expenseSubmit').disabled=false}
+}
+
 function getGPS(){return new Promise((resolve,reject)=>{if(!navigator.geolocation)return reject(new Error('GPS is not supported on this device.'));navigator.geolocation.getCurrentPosition(p=>resolve({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy}),e=>reject(new Error(e.message||'Could not get GPS location.')),{enableHighAccuracy:true,timeout:20000,maximumAge:0})})}
 async function loadAttendance(){
  const {data,error}=await sb.from('attendance').select('id,site_id,check_in,check_out,latitude,longitude,notes').eq('user_id',(await sb.auth.getUser()).data.user.id).order('check_in',{ascending:false}).limit(12);
@@ -86,7 +135,7 @@ async function submitReport(e){
   if(file){if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');if(file.size>8*1024*1024)throw new Error('Photo must be 8 MB or smaller.');const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'').toLowerCase()||'jpg';photoPath=user.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await sb.storage.from(PHOTO_BUCKET).upload(photoPath,file,{contentType:file.type,upsert:false});if(upErr)throw upErr}
   const payload={user_id:user.id,site_id:$('reportSite').value,work_date:$('workDate').value,description:$('workDescription').value.trim(),photo_path:photoPath};
   const {error}=await sb.from('employee_daily_reports').insert(payload);if(error)throw error;
-  $('reportForm').reset();$('workDate').value=new Date().toISOString().slice(0,10);msg('reportMsg','Daily report submitted successfully.','ok');await loadReports();
+  $('reportForm').reset();$('workDate').value=new Date().toISOString().slice(0,10);$('expenseDate').value=new Date().toISOString().slice(0,10);msg('reportMsg','Daily report submitted successfully.','ok');await loadReports();
  }catch(e){msg('reportMsg',e.message,'error')}
  finally{$('reportSubmit').disabled=false}
 }
@@ -96,12 +145,12 @@ async function login(e){
  const {data:p,error:pe}=await sb.from('profiles').select('full_name,role,is_active,module_permissions').eq('id',data.user.id).single();if(pe)throw pe;
  if(!p||!p.is_active)throw new Error('This account is inactive.');if(p.role!=='employee')throw new Error('This login is not an Employee account.');
  profile=p;$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('employeeName').textContent=p.full_name||'Employee';$('welcome').textContent='Welcome, '+(p.full_name||'Employee');$('workDate').value=new Date().toISOString().slice(0,10);
- await loadSites();await loadAttendance();await loadReports();
+ await loadSites();await loadAttendance();await loadReports();await loadMaterialRequests();await loadSiteExpenses();
  }catch(err){msg('loginError',err.message||'Login failed','error');await sb.auth.signOut().catch(()=>{})}
  finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Login Securely'}
 }
 async function logout(){await sb.auth.signOut();profile=null;activeAttendance=null;$('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('password').value=''}
-$('loginForm').addEventListener('submit',login);$('logoutBtn').addEventListener('click',logout);$('sitesRefresh').addEventListener('click',async()=>{await loadSites();await loadAttendance()});$('attendanceRefresh').addEventListener('click',loadAttendance);$('reportRefresh').addEventListener('click',loadReports);$('checkInBtn').addEventListener('click',()=>attendanceAction('in'));$('checkOutBtn').addEventListener('click',()=>attendanceAction('out'));$('reportForm').addEventListener('submit',submitReport);
+$('loginForm').addEventListener('submit',login);$('logoutBtn').addEventListener('click',logout);$('sitesRefresh').addEventListener('click',async()=>{await loadSites();await loadAttendance()});$('attendanceRefresh').addEventListener('click',loadAttendance);$('reportRefresh').addEventListener('click',loadReports);$('checkInBtn').addEventListener('click',()=>attendanceAction('in'));$('checkOutBtn').addEventListener('click',()=>attendanceAction('out'));$('reportForm').addEventListener('submit',submitReport);$('materialForm').addEventListener('submit',submitMaterial);$('expenseForm').addEventListener('submit',submitExpense);$('pendingRefresh').addEventListener('click',async()=>{await loadSites();renderPendingSites()});$('materialRefresh').addEventListener('click',loadMaterialRequests);$('expenseRefresh').addEventListener('click',loadSiteExpenses);
 let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').classList.remove('hidden')});$('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').classList.add('hidden')});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
 </script></body></html>
