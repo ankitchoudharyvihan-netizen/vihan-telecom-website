@@ -2,167 +2,288 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VIHAN Telecom Services</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIHAN Telecom Management Portal</title>
 <style>
+:root{--navy:#0b1932;--navy2:#172d50;--gold:#d8b25f;--bg:#f3f6fb;--white:#fff;--text:#20304a;--muted:#77849a;--line:#e5eaf1;--green:#16865b;--red:#bd4444}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f3f5fa;color:#17243b}
-header{background:#071b3b;color:white;padding:22px}
-header h2{margin:0;color:#e2b85c}
-header p{margin:6px 0 0;color:#c5d2e5}
-nav{background:#102d53;padding:12px;display:flex;gap:9px;flex-wrap:wrap}
-button{border:0;border-radius:7px;padding:11px 15px;background:#d9ad55;color:#10213a;font-weight:bold;cursor:pointer}
-nav button{background:#203e65;color:white}
-main{padding:18px;max-width:1100px;margin:auto}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
-.card,.panel{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 10px #17243b12;margin-bottom:15px}
-.card small{color:#69788f}
-.card h2{margin:9px 0;color:#17365e}
-h3{color:#17365e}
-input,select{width:100%;padding:12px;border:1px solid #d5dce7;border-radius:7px;margin:6px 0 12px}
-label{font-size:13px;font-weight:bold}
-.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-table{width:100%;border-collapse:collapse;min-width:500px}
-td,th{padding:11px;border-bottom:1px solid #e7eaf0;text-align:left;font-size:13px}
-.tablewrap{overflow-x:auto}
-.section{display:none}
-.section.active{display:block}
-.muted{color:#77849a;font-size:13px}
+body{margin:0;background:var(--bg);font-family:Arial, sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.login{min-height:100vh;background:linear-gradient(135deg,#071329,#1b365e);display:grid;place-items:center;padding:20px}
+.loginbox{background:white;padding:32px;border-radius:20px;width:min(420px,100%);box-shadow:0 20px 60px #0005}
+.logo{width:55px;height:55px;border-radius:14px;background:linear-gradient(135deg,#f2d68f,var(--gold));display:grid;place-items:center;font-size:25px;font-weight:bold;color:var(--navy)}
+.login h2{color:var(--navy);margin-bottom:5px}
+.muted{color:var(--muted);font-size:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.field label{font-size:11px;font-weight:bold;color:#53627a}
+input,select,textarea{padding:11px;border:1px solid var(--line);border-radius:8px;background:white;min-width:0;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--navy);color:white;font-weight:bold}
+.gold{background:linear-gradient(135deg,#f1d68f,var(--gold));color:#14233b}
+.light{background:#edf1f7;color:#263750}
+.danger{background:#fff0f0;color:var(--red)}
+.small{padding:6px 9px;font-size:11px}
+.login .btn{width:100%;margin-top:10px;padding:13px}
+.demo{margin-top:15px;padding:12px;background:#f4f6fa;border-radius:9px;font-size:12px;line-height:1.7}
+.sidebar{position:fixed;top:0;bottom:0;left:0;width:235px;background:linear-gradient(180deg,var(--navy),var(--navy2));padding:20px 13px;color:white;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 22px;border-bottom:1px solid #ffffff20}
+.brand .logo{width:42px;height:42px}
+.brand b{letter-spacing:2px}.brand small{display:block;color:#9eacc1;font-size:9px;margin-top:4px}
+.nav{padding-top:15px;overflow:auto;max-height:80vh}
+.nav label{display:block;color:#8595ad;font-size:10px;letter-spacing:1.4px;padding:13px 10px 6px}
+.nav button{width:100%;text-align:left;background:none;color:#cbd5e4;border:0;border-radius:8px;padding:11px;margin:2px 0}
+.nav button:hover,.nav button.active{background:#ffffff18;color:white;border-left:3px solid var(--gold)}
+main{margin-left:235px}
+.topbar{height:72px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:3}
+.topbar h3{margin:0;color:var(--navy)}
+.topright{display:flex;align-items:center;gap:12px}
+.role{background:#fbf2dd;color:#8c6927;padding:7px 11px;border-radius:20px;font-size:10px;font-weight:bold}
+.content{padding:25px;max-width:1500px;margin:auto}
+.page{display:none}.page.active{display:block}
+.heading{margin-bottom:18px}.heading h1{margin:0;color:var(--navy);font-size:24px}.heading p{font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 6px 22px #10213d0a}
+.card{padding:17px}.card small{color:var(--muted)}.card strong{display:block;font-size:23px;color:var(--navy);margin:12px 0 4px}
+.panel{padding:18px;margin-top:17px}
+.panel h3{margin:0 0 14px;color:var(--navy);font-size:15px}
+.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 13px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{text-align:left;background:#f6f8fb;color:#78859a;padding:12px;font-size:10px;text-transform:uppercase}
+td{padding:11px 12px;border-bottom:1px solid #edf0f5;font-size:12px}
+.empty{text-align:center;padding:25px;color:#8a96a8}
+.tag{padding:5px 8px;border-radius:20px;background:#edf1f7;font-size:10px;font-weight:bold}
+.done,.verified{background:#e5f6ed;color:var(--green)}
+.pending{background:#fff3dc;color:#9b7429}
+.rejected{background:#ffeded;color:var(--red)}
+.notice{background:#fff8e8;border:1px solid #efdfb8;padding:13px;border-radius:9px;font-size:12px;line-height:1.6;color:#80652d}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.sidebar{width:65px;padding:14px 6px}.brand{justify-content:center;padding:4px 0 18px}.brand div:last-child,.nav label,.nav button span{display:none}.nav button{text-align:center;font-size:18px;padding:13px 3px}.sidebar .brand .logo{width:40px;height:40px}main{margin-left:65px}.topbar{padding:0 12px}.content{padding:14px 10px}.formgrid,.two{grid-template-columns:1fr}.topright .username{display:none}}
 </style>
 </head>
 <body>
-<header>
-<h2>VIHAN TELECOM SERVICES</h2>
-<p>YOUR CONNECTIVITY. OUR RESPONSIBILITY.</p>
-</header>
-<nav>
-<button onclick="show('dashboard')">Dashboard</button>
-<button onclick="show('sites')">Sites</button>
-<button onclick="show('employees')">Employees</button>
-<button onclick="show('travel')">Vehicle KM</button>
-<button onclick="show('inventory')">Inventory</button>
-</nav>
+
+<div id="login" class="login">
+ <div class="loginbox">
+  <div class="logo">V</div>
+  <h2>VIHAN Internal Portal</h2>
+  <div class="muted">Telecom Services | Management System</div>
+  <div class="field"><label>USERNAME</label><input id="username" value="admin"></div>
+  <div class="field"><label>PASSWORD</label><input id="password" type="password" placeholder="Enter password"></div>
+  <button class="btn gold" onclick="login()">Sign In</button>
+  <div id="loginError" style="color:red;font-size:12px;margin-top:8px"></div>
+  <div class="demo">
+   <b>Demo Login</b><br>
+   Admin: admin / Vihan@123<br>
+   Authorization: verify / Verify@123
+  </div>
+ </div>
+</div>
+
+<div id="application" class="hidden">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">V</div><div><b>VIHAN</b><small>TELECOM SERVICES</small></div></div>
+ <nav class="nav">
+  <label>OVERVIEW</label>
+  <button class="active" onclick="page('dashboard',this)">▦ <span>Dashboard</span></button>
+  <label>OPERATIONS</label>
+  <button onclick="page('sites',this)">▣ <span>Clients & Sites</span></button>
+  <button onclick="page('orders',this)">▤ <span>PO & Invoices</span></button>
+  <button onclick="page('employees',this)">♙ <span>Employees</span></button>
+  <button onclick="page('gps',this)">⌖ <span>GPS Attendance</span></button>
+  <button onclick="page('vehicles',this)">↗ <span>Vehicle KM</span></button>
+  <button onclick="page('warehouse',this)">▥ <span>Warehouse</span></button>
+  <label>FINANCE</label>
+  <button onclick="page('expenses',this)">₹ <span>Expenses & Profit</span></button>
+  <button onclick="page('reports',this)">▧ <span>Reports & Backup</span></button>
+  <label class="adminOnly">ADMIN</label>
+  <button class="adminOnly" onclick="page('users',this)">⚙ <span>User Access</span></button>
+ </nav>
+</aside>
+
 <main>
-<section id="dashboard" class="section active">
-<h2>Management Dashboard</h2>
-<div class="cards">
-<div class="card"><small>Total Sites</small><h2 id="siteCount">0</h2></div>
-<div class="card"><small>Employees</small><h2 id="empCount">0</h2></div>
-<div class="card"><small>Travel KM</small><h2 id="kmCount">0</h2></div>
-<div class="card"><small>Inventory Items</small><h2 id="stockCount">0</h2></div>
-</div>
-<div class="panel">
-<h3>VIHAN Operations</h3>
-<p>Manage telecom sites, employees, vehicle kilometres and warehouse stock.</p>
-</div>
+<header class="topbar">
+ <div><h3 id="pageTitle">Dashboard</h3><small class="muted">Internal management workspace</small></div>
+ <div class="topright"><span id="role" class="role">ADMIN</span><b class="username" id="loggedUser">Admin</b><button class="btn light small" onclick="logout()">Logout</button></div>
+</header>
+
+<div class="content">
+
+<section id="dashboard" class="page active">
+ <div class="heading"><h1>Business Overview</h1><p>VIHAN Telecom Services management dashboard.</p></div>
+ <div class="cards" id="dashboardCards"></div>
+ <div class="two">
+  <div class="panel"><h3>Recent Sites</h3><div id="recentSites" class="muted">No sites available.</div></div>
+  <div class="panel"><h3>Invoice Status</h3><div id="invoiceSummary"></div></div>
+ </div>
+ <div class="panel"><div class="notice">Internal company portal only. No client login or client access is provided. Authorization Person can view records and verify expenses. Admin controls all data.</div></div>
 </section>
 
-<section id="sites" class="section">
-<h2>Site Management</h2>
-<div class="panel">
-<div class="formgrid">
-<div><label>Site Name</label><input id="siteName"></div>
-<div><label>Site ID</label><input id="siteId"></div>
-<div><label>Address</label><input id="siteAddress"></div>
-<div><label>Latitude</label><input id="lat" type="number" step="any"></div>
-<div><label>Longitude</label><input id="lng" type="number" step="any"></div>
-<div><label>Site Status</label><select id="siteStatus"><option>Pending</option><option>Ongoing</option><option>Completed</option><option>Hold</option></select></div>
-</div>
-<button onclick="addSite()">Save Site</button>
-<button onclick="gps()">Get GPS Location</button>
-</div>
-<div class="panel tablewrap"><table><thead><tr><th>Site</th><th>ID</th><th>Location</th><th>Status</th></tr></thead><tbody id="siteRows"></tbody></table></div>
+<section id="sites" class="page">
+ <div class="heading"><h1>Clients & Sites</h1><p>Manage clients, site IDs and GPS coordinates.</p></div>
+ <div class="panel adminOnly"><h3>Add Client / Site</h3>
+  <div class="formgrid">
+   <div class="field"><label>Client Name</label><input id="clientName"></div>
+   <div class="field"><label>Site Name</label><input id="siteName"></div>
+   <div class="field"><label>Site ID</label><input id="siteCode"></div>
+   <div class="field"><label>Latitude</label><input id="siteLat" type="number" step="any"></div>
+   <div class="field"><label>Longitude</label><input id="siteLng" type="number" step="any"></div>
+   <div class="field"><label>Address / Area</label><input id="siteAddress"></div>
+  </div>
+  <div class="actions"><button class="btn light" onclick="captureSiteGPS()">Use Current GPS</button><button class="btn gold" onclick="addSite()">Save Site</button></div>
+ </div>
+ <div class="panel"><h3>Site Register</h3><div class="tablewrap"><table><thead><tr><th>Client</th><th>Site</th><th>Site ID</th><th>Latitude</th><th>Longitude</th><th>Address</th></tr></thead><tbody id="siteRows"></tbody></table></div></div>
 </section>
 
-<section id="employees" class="section">
-<h2>Employee Management</h2>
-<div class="panel">
-<label>Employee Name</label><input id="empName">
-<label>Mobile Number</label><input id="empMobile" type="tel">
-<label>Designation</label><input id="empRole">
-<button onclick="addEmployee()">Save Employee</button>
-</div>
-<div class="panel tablewrap"><table><thead><tr><th>Name</th><th>Mobile</th><th>Designation</th></tr></thead><tbody id="empRows"></tbody></table></div>
+<section id="orders" class="page">
+ <div class="heading"><h1>PO & Invoices</h1><p>Multiple purchase orders and invoices per site.</p></div>
+ <div class="panel adminOnly"><h3>Add Purchase Order</h3>
+  <div class="formgrid">
+   <div class="field"><label>Site</label><select id="poSite"></select></div>
+   <div class="field"><label>PO Number</label><input id="poNumber"></div>
+   <div class="field"><label>PO Amount ₹</label><input id="poAmount" type="number"></div>
+   <div class="field"><label>PO Date</label><input id="poDate" type="date"></div>
+  </div><div class="actions"><button class="btn gold" onclick="addPO()">Save PO</button></div>
+ </div>
+ <div class="panel adminOnly"><h3>Add Invoice</h3>
+  <div class="formgrid">
+   <div class="field"><label>Purchase Order</label><select id="invoicePO"></select></div>
+   <div class="field"><label>Invoice Number</label><input id="invoiceNumber"></div>
+   <div class="field"><label>Invoice Amount ₹</label><input id="invoiceAmount" type="number"></div>
+   <div class="field"><label>Invoice Date</label><input id="invoiceDate" type="date"></div>
+   <div class="field"><label>Status</label><select id="invoiceStatus"><option>Pending</option><option>Done</option></select></div>
+  </div><div class="actions"><button class="btn gold" onclick="addInvoice()">Save Invoice</button></div>
+ </div>
+ <div class="panel"><h3>PO & Invoice Register</h3><div class="tablewrap"><table><thead><tr><th>Client / Site</th><th>PO Number</th><th>PO Amount</th><th>Invoice Total</th><th>Balance</th><th>Status</th></tr></thead><tbody id="poRows"></tbody></table></div></div>
 </section>
 
-<section id="travel" class="section">
-<h2>Employee Vehicle KM Tracking</h2>
-<div class="panel">
-<div class="formgrid">
-<div><label>Employee Name</label><input id="travelEmp"></div>
-<div><label>Vehicle Type</label><select id="vehicle"><option>Bike</option><option>Car</option></select></div>
-<div><label>Vehicle Number</label><input id="vehicleNo"></div>
-<div><label>Date</label><input id="travelDate" type="date"></div>
-<div><label>Starting KM</label><input id="startKM" type="number"></div>
-<div><label>Closing KM</label><input id="endKM" type="number"></div>
-<div><label>From Location</label><input id="fromLoc"></div>
-<div><label>To Location</label><input id="toLoc"></div>
-<div><label>Site Name / ID</label><input id="travelSite"></div>
-</div>
-<button onclick="addTravel()">Save KM Record</button>
-</div>
-<div class="panel">
-<h3>Travel Records</h3>
-<div class="tablewrap"><table><thead><tr><th>Employee</th><th>Vehicle</th><th>Date</th><th>Start KM</th><th>End KM</th><th>Total KM</th><th>Route</th></tr></thead><tbody id="travelRows"></tbody></table></div>
-</div>
+<section id="employees" class="page">
+ <div class="heading"><h1>Employees</h1><p>Internal employee directory.</p></div>
+ <div class="panel adminOnly"><h3>Add Employee</h3><div class="formgrid">
+  <div class="field"><label>Name</label><input id="employeeName"></div>
+  <div class="field"><label>Employee ID</label><input id="employeeCode"></div>
+  <div class="field"><label>Mobile</label><input id="employeeMobile"></div>
+  <div class="field"><label>Designation</label><input id="employeeRole"></div>
+ </div><div class="actions"><button class="btn gold" onclick="addEmployee()">Add Employee</button></div></div>
+ <div class="panel"><h3>Employee Directory</h3><div class="tablewrap"><table><thead><tr><th>Name</th><th>Employee ID</th><th>Mobile</th><th>Designation</th></tr></thead><tbody id="employeeRows"></tbody></table></div></div>
 </section>
 
-<section id="inventory" class="section">
-<h2>Warehouse Inventory</h2>
-<div class="panel">
-<label>Material Name</label><input id="material">
-<label>Quantity</label><input id="quantity" type="number">
-<label>Movement</label><select id="movement"><option>Stock In</option><option>Stock Out</option></select>
-<button onclick="addStock()">Update Inventory</button>
-</div>
-<div class="panel tablewrap"><table><thead><tr><th>Material</th><th>Current Stock</th></tr></thead><tbody id="stockRows"></tbody></table></div>
+<section id="gps" class="page">
+ <div class="heading"><h1>GPS Attendance</h1><p>Site GPS verification within 100 metres.</p></div>
+ <div class="panel adminOnly"><h3>Record Site Visit</h3><div class="formgrid">
+  <div class="field"><label>Employee</label><select id="gpsEmployee"></select></div>
+  <div class="field"><label>Site</label><select id="gpsSite"></select></div>
+  <div class="field"><label>Visit Type</label><select id="gpsType"><option>Attendance In</option><option>Site Visit</option><option>Attendance Out</option></select></div>
+ </div><div class="actions"><button class="btn gold" onclick="recordGPS()">Capture & Verify GPS</button></div><p id="gpsMessage" class="muted"></p></div>
+ <div class="panel"><h3>GPS Visit Register</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Employee</th><th>Site</th><th>Distance</th><th>Result</th></tr></thead><tbody id="gpsRows"></tbody></table></div></div>
 </section>
-<p class="muted">VIHAN Telecom Services | Management Portal</p>
-</main>
+
+<section id="vehicles" class="page">
+ <div class="heading"><h1>Vehicle KM Tracking</h1><p>Bike / Car kilometre tracking only.</p></div>
+ <div class="panel adminOnly"><h3>Add KM Entry</h3><div class="formgrid">
+  <div class="field"><label>Employee</label><select id="kmEmployee"></select></div>
+  <div class="field"><label>Vehicle Type</label><select id="vehicleType"><option>Bike</option><option>Car</option></select></div>
+  <div class="field"><label>Site / Purpose</label><input id="kmPurpose"></div>
+  <div class="field"><label>Start KM</label><input id="kmStart" type="number"></div>
+  <div class="field"><label>End KM</label><input id="kmEnd" type="number"></div>
+  <div class="field"><label>Date</label><input id="kmDate" type="date"></div>
+ </div><div class="actions"><button class="btn gold" onclick="addKM()">Save KM</button></div></div>
+ <div class="panel"><h3>Vehicle Register</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Employee</th><th>Vehicle</th><th>Purpose</th><th>Start</th><th>End</th><th>Total KM</th></tr></thead><tbody id="kmRows"></tbody></table></div></div>
+</section>
+
+<section id="warehouse" class="page">
+ <div class="heading"><h1>Warehouse Inventory</h1><p>Material inward and outward tracking.</p></div>
+ <div class="panel adminOnly"><h3>Material Movement</h3><div class="formgrid">
+  <div class="field"><label>Material Name</label><input id="materialName"></div>
+  <div class="field"><label>Movement</label><select id="materialType"><option>Inward</option><option>Outward</option></select></div>
+  <div class="field"><label>Quantity</label><input id="materialQty" type="number"></div>
+  <div class="field"><label>Reference / Site</label><input id="materialRef"></div>
+  <div class="field"><label>Date</label><input id="materialDate" type="date"></div>
+ </div><div class="actions"><button class="btn gold" onclick="addMaterial()">Save Movement</button></div></div>
+ <div class="panel"><h3>Current Stock</h3><div class="tablewrap"><table><thead><tr><th>Material</th><th>Available Quantity</th><th>Reference</th></tr></thead><tbody id="stockRows"></tbody></table></div></div>
+</section>
+
+<section id="expenses" class="page">
+ <div class="heading"><h1>Expenses & Profit</h1><p>Site-wise internal expenses and authorization verification.</p></div>
+ <div class="cards" id="financeCards"></div>
+ <div class="panel adminOnly"><h3>Add Expense</h3><div class="formgrid">
+  <div class="field"><label>Expense Category</label><select id="expenseCategory"><option>Labour</option><option>Material</option><option>Transport</option><option>Permission / Consultancy</option><option>Food / Stay</option><option>Other</option></select></div>
+  <div class="field"><label>Client / Site</label><select id="expenseSite"></select></div>
+  <div class="field"><label>Description</label><input id="expenseDescription"></div>
+  <div class="field"><label>Amount ₹</label><input id="expenseAmount" type="number"></div>
+  <div class="field"><label>Date</label><input id="expenseDate" type="date"></div>
+ </div><div class="actions"><button class="btn gold" onclick="addExpense()">Save Expense</button></div></div>
+ <div class="panel"><h3>Site-wise Expense Summary</h3><div class="tablewrap"><table><thead><tr><th>Client</th><th>Site</th><th>Site ID</th><th>Total Expense</th><th>Entries</th></tr></thead><tbody id="siteExpenseRows"></tbody></table></div></div>
+ <div class="panel"><h3>Expense Register & Verification</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Site</th><th>Category</th><th>Description</th><th>Amount</th><th>Verification</th><th>Action</th></tr></thead><tbody id="expenseRows"></tbody></table></div></div>
+</section>
+
+<section id="reports" class="page">
+ <div class="heading"><h1>Reports & Backup</h1><p>Internal records and local backup.</p></div>
+ <div class="cards" id="reportCards"></div>
+ <div class="panel"><h3>Data Backup</h3><p class="muted">Download or restore your portal data in this browser.</p><button class="btn gold" onclick="backup()">Download Backup</button><input type="file" id="restoreFile" accept=".json" onchange="restore(event)"></div>
+</section>
+
+<section id="users" class="page">
+ <div class="heading"><h1>User Access</h1><p>Internal access policy.</p></div>
+ <div class="panel"><h3>Role Permissions</h3><table><tr><th>Role</th><th>Access</th></tr><tr><td>Admin</td><td>Full access - Add, Edit, Delete</td></tr><tr><td>Authorization Person</td><td>View and Verify only</td></tr><tr><td>Client</td><td>No access</td></tr></table></div>
+ <div class="notice">This is a browser-based prototype. For secure multi-device company use, server-side login and database are required.</div>
+</section>
+
+</div></main>
+</div>
+
 <script>
-const get=(id)=>document.getElementById(id);
-let sites=[],employees=[],travels=[],stock={};
-function show(id){
-document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
-get(id).classList.add('active');
+const KEY="vihan_internal_portal";
+const emptyDB={sites:[],pos:[],invoices:[],employees:[],gps:[],kms:[],materials:[],expenses:[]};
+let db=loadDB(),userRole="";
+
+function loadDB(){try{return {...emptyDB,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return {...emptyDB}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function el(id){return document.getElementById(id)}
+function v(id){return el(id).value.trim()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function safe(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function rupees(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
+function isAdmin(){return userRole==="admin"}
+
+function login(){
+ let u=v("username"),p=el("password").value;
+ if(u==="admin"&&p==="Vihan@123")userRole="admin";
+ else if(u==="verify"&&p==="Verify@123")userRole="auth";
+ else{el("loginError").textContent="Incorrect username or password";return}
+ el("login").classList.add("hidden");el("application").classList.remove("hidden");
+ el("role").textContent=isAdmin()?"ADMIN":"AUTHORIZATION";
+ el("loggedUser").textContent=isAdmin()?"Admin":"Authorization Person";
+ document.querySelectorAll(".adminOnly").forEach(x=>x.classList.toggle("hidden",!isAdmin()));
+ renderAll();page("dashboard",document.querySelector("#dashboard").previousElementSibling);
+}
+function logout(){userRole="";el("application").classList.add("hidden");el("login").classList.remove("hidden");el("password").value=""}
+function page(id,btn){
+ if(id==="users"&&!isAdmin())return;
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ el(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ if(btn&&btn.tagName==="BUTTON")btn.classList.add("active");
+ const names={dashboard:"Dashboard",sites:"Clients & Sites",orders:"PO & Invoices",employees:"Employees",gps:"GPS Attendance",vehicles:"Vehicle KM",warehouse:"Warehouse",expenses:"Expenses & Profit",reports:"Reports & Backup",users:"User Access"};
+ el("pageTitle").textContent=names[id];
+}
+function options(id,items,placeholder,fn){
+ let s=el(id),old=s.value;
+ s.innerHTML=`<option value="">${placeholder}</option>`+items.map(x=>`<option value="${x.id}">${safe(fn(x))}</option>`).join("");
+ if([...s.options].some(o=>o.value===old))s.value=old;
+}
+function siteName(s){return `${s.client} / ${s.name} (${s.code})`}
+
+function captureSiteGPS(){
+ if(!navigator.geolocation)return alert("GPS is not supported");
+ navigator.geolocation.getCurrentPosition(p=>{
+  el("siteLat").value=p.coords.latitude;
+  el("siteLng").value=p.coords.longitude;
+ },()=>alert("Allow location permission. GPS requires HTTPS."),{enableHighAccuracy:true});
 }
 function addSite(){
-let n=get('siteName').value,id=get('siteId').value;
-if(!n||!id)return alert('Enter Site Name and Site ID');
-sites.push({n,id,lat:get('lat').value,lng:get('lng').value,status:get('siteStatus').value});
-get('siteRows').innerHTML=sites.map(s=>`<tr><td>${safe(s.n)}</td><td>${safe(s.id)}</td><td>${safe(s.lat)}, ${safe(s.lng)}</td><td>${safe(s.status)}</td></tr>`).join('');
-get('siteCount').textContent=sites.length;
-}
-function gps(){
-if(!navigator.geolocation)return alert('GPS not supported');
-navigator.geolocation.getCurrentPosition(p=>{
-get('lat').value=p.coords.latitude;
-get('lng').value=p.coords.longitude;
-},()=>alert('Please allow location access'));
-}
-function addEmployee(){
-let n=get('empName').value;
-if(!n)return alert('Enter employee name');
-employees.push({n,m:get('empMobile').value,r:get('empRole').value});
-get('empRows').innerHTML=employees.map(e=>`<tr><td>${safe(e.n)}</td><td>${safe(e.m)}</td><td>${safe(e.r)}</td></tr>`).join('');
-get('empCount').textContent=employees.length;
-}
-function addTravel(){
-let a=Number(get('startKM').value),b=Number(get('endKM').value);
-if(!get('travelEmp').value||get('startKM').value===''||get('endKM').value===''||b<a)return alert('Enter valid employee and KM readings');
-travels.push({e:get('travelEmp').value,v:get('vehicle').value,d:get('travelDate').value,a,b,km:b-a,route:get('fromLoc').value+' - '+get('toLoc').value});
-get('travelRows').innerHTML=travels.map(t=>`<tr><td>${safe(t.e)}</td><td>${safe(t.v)}</td><td>${safe(t.d)}</td><td>${t.a}</td><td>${t.b}</td><td>${t.km}</td><td>${safe(t.route)}</td></tr>`).join('');
-get('kmCount').textContent=travels.reduce((s,t)=>s+t.km,0);
-}
-function addStock(){
-let n=get('material').value,q=Number(get('quantity').value);
-if(!n||q<=0)return alert('Enter valid material and quantity');
-stock[n]=(stock[n]||0)+(get('movement').value==='Stock In'?q:-q);
-if(stock[n]<0){stock[n]+=get('movement').value==='Stock In'?0:q;return alert('Insufficient stock');}
-get('stockRows').innerHTML=Object.entries(stock).map(([n,q])=>`<tr><td>${safe(n)}</td><td>${q}</td></tr>`).join('');
-get('stockCount').textContent=Object.keys(stock).length;
-}
-function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-</script>
-</body>
-</html>
+ if(!isAdmin())re
