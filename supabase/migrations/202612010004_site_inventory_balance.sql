@@ -10,6 +10,10 @@ create table if not exists public.site_material_usage (
  created_at timestamptz not null default now()
 );
 alter table public.site_material_usage enable row level security;
+-- Employees can view approved allocations so they can record usage against them.
+drop policy if exists site_material_requests_select_own_or_approvers on public.site_material_requests;
+create policy site_material_requests_select_own_or_approvers on public.site_material_requests for select to authenticated
+ using (user_id=auth.uid() or public.current_profile_role() in ('admin','manager','cto') or (public.current_profile_role()='employee' and status='Approved'));
 drop policy if exists site_material_usage_select_own_or_approvers on public.site_material_usage;
 create policy site_material_usage_select_own_or_approvers
  on public.site_material_usage for select to authenticated
