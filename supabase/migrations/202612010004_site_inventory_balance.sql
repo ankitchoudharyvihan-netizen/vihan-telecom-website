@@ -19,7 +19,7 @@ create policy site_material_usage_select_own_or_approvers
  on public.site_material_usage for select to authenticated
  using (
    user_id=auth.uid()
-   or public.current_profile_role() in ('admin','manager','cto')
+   or public.current_profile_role() in ('admin','manager','cto','employee')
  );
 drop policy if exists site_material_usage_insert_employee on public.site_material_usage;
 create policy site_material_usage_insert_employee
