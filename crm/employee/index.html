@@ -1,71 +1,108 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1932">
-<meta name="description" content="Vihan Telecom Services employee portal">
-<link rel="manifest" href="./manifest.json">
-<title>Vihan Employee App</title>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1932"><meta name="description" content="Vihan Telecom Services employee mobile app">
+<link rel="manifest" href="./manifest.json"><title>Vihan Employee App</title>
 <style>
 :root{--navy:#0b1932;--blue:#1768c4;--gold:#d8b25f;--bg:#f3f6fb;--ink:#20304a;--muted:#718096;--line:#e4eaf2}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}button,input{font:inherit}.hidden{display:none!important}
-header{background:linear-gradient(130deg,#07152f,#123d77);color:#fff;padding:22px 18px 26px;border-radius:0 0 24px 24px}
-.brand{font-size:12px;letter-spacing:2px;color:#f0d18b;font-weight:700}.headrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}h1{font-size:24px;margin:0}.sub{font-size:13px;color:#d5e1f2;margin-top:7px}
-main{max-width:680px;margin:0 auto;padding:18px 14px 40px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 5px 18px #142b4d0a}
-h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
-label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input{width:100%;padding:13px;border:1px solid #d8e0eb;border-radius:10px;outline:none}input:focus{border-color:var(--blue)}
-.btn{border:0;border-radius:10px;padding:13px 16px;font-weight:700;background:var(--blue);color:white;width:100%;margin-top:14px}.btn.secondary{background:#eaf1fb;color:#164b89}.btn.small{width:auto;margin:0;padding:9px 12px;font-size:12px}
-.error{color:#b42318;font-size:13px;margin-top:10px}.site{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}.siteTop{display:flex;justify-content:space-between;gap:10px}.site strong{font-size:15px}.site p{margin:7px 0 0;font-size:13px;color:var(--muted)}.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#edf3fb;color:#244d7d;white-space:nowrap;height:max-content}.pill.done{background:#e6f6ee;color:#18734b}.pill.progress{background:#fff3d9;color:#93610c}
-.toolbar{display:flex;gap:8px;align-items:center}.toolbar input{flex:1}.foot{text-align:center;color:#8995a7;font-size:11px;padding:18px}
-</style>
-</head>
-<body>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}button,input,select,textarea{font:inherit}.hidden{display:none!important}
+header{background:linear-gradient(130deg,#07152f,#123d77);color:#fff;padding:20px 18px 24px;border-radius:0 0 24px 24px}.brand{font-size:12px;letter-spacing:2px;color:#f0d18b;font-weight:700}.headrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}h1{font-size:23px;margin:0}.sub{font-size:13px;color:#d5e1f2;margin-top:7px}
+main{max-width:700px;margin:0 auto;padding:16px 13px 40px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 5px 18px #142b4d0a}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #d8e0eb;border-radius:10px;background:white;outline:none}textarea{min-height:90px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.btn{border:0;border-radius:10px;padding:13px 15px;font-weight:700;background:var(--blue);color:white;width:100%;margin-top:12px}.btn.secondary{background:#eaf1fb;color:#164b89}.btn.gold{background:#b68a32}.btn.small{width:auto;margin:0;padding:9px 12px;font-size:12px}.btn:disabled{opacity:.55}
+.error{color:#b42318;font-size:13px;margin-top:9px}.ok{color:#18734b;font-size:13px;margin-top:9px}.site,.record{border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:9px}.siteTop{display:flex;justify-content:space-between;gap:10px}.site strong{font-size:14px}.site p,.record p{margin:6px 0 0;font-size:12px;color:var(--muted)}.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#edf3fb;color:#244d7d;white-space:nowrap;height:max-content}.pill.done{background:#e6f6ee;color:#18734b}.pill.progress{background:#fff3d9;color:#93610c}
+.toolbar{display:flex;gap:8px;align-items:center}.toolbar h2{margin:0;flex:1}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid .btn{margin-top:0}.foot{text-align:center;color:#8995a7;font-size:11px;padding:16px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}.tab{border:1px solid var(--line);border-radius:10px;background:white;color:#244d7d;padding:10px 4px;font-size:12px;font-weight:700}.tab.active{background:#123d77;color:white;border-color:#123d77}.section{display:none}.section.active{display:block}
+</style></head><body>
 <header><div class="brand">VIHAN TELECOM SERVICES</div><div class="headrow"><div><h1>Employee App</h1><div class="sub" id="welcome">Secure employee workspace</div></div><button id="installBtn" class="btn small secondary hidden" type="button">Install App</button></div></header>
 <main>
-<section id="loginPanel" class="panel">
-<h2>Employee Login</h2><div class="muted">Use the email and password provided by your administrator.</div>
-<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required placeholder="Employee email"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"><button class="btn" id="loginBtn">Login Securely</button></form><div id="loginError" class="error"></div>
-</section>
+<section id="loginPanel" class="panel"><h2>Employee Login</h2><div class="muted">Sign in using the employee account created by your administrator.</div>
+<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required placeholder="Employee email"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"><button class="btn" id="loginBtn">Login Securely</button></form><div id="loginError" class="error"></div></section>
 <section id="appPanel" class="hidden">
 <div class="panel"><div class="headrow"><div><h2 id="employeeName">Welcome</h2><div class="muted">Employee workspace</div></div><button id="logoutBtn" class="btn small secondary">Logout</button></div></div>
-<div class="panel"><div class="toolbar"><h2 style="margin:0;flex:1">Sites</h2><button id="refreshBtn" class="btn small secondary">Refresh</button></div><div class="muted" style="margin-top:8px">Sites visible to your employee account.</div><div id="sitesList"><p class="muted">Loading sites…</p></div><div id="sitesError" class="error"></div></div>
-<div class="panel"><h2>More employee tools</h2><div class="muted">Attendance, GPS check-in, work photos and daily reports will be enabled after employee-to-profile mapping and permissions are configured in the database.</div></div>
+<div class="tabs"><button class="tab active" data-tab="attendance">Attendance</button><button class="tab" data-tab="reports">Daily Report</button><button class="tab" data-tab="sites">My Sites</button></div>
+<section id="attendance" class="section active">
+<div class="panel"><h2>GPS Attendance</h2><div class="muted">Allow location access when prompted. Your check-in/out time and GPS coordinates are saved.</div><label for="attendanceSite">Select Site</label><select id="attendanceSite"><option value="">Select site (optional)</option></select><div class="grid"><button id="checkInBtn" class="btn">GPS Check In</button><button id="checkOutBtn" class="btn gold" disabled>GPS Check Out</button></div><div id="attendanceMsg" class="muted"></div></div>
+<div class="panel"><div class="toolbar"><h2>Recent Attendance</h2><button id="attendanceRefresh" class="btn small secondary">Refresh</button></div><div id="attendanceList" class="muted">Loading…</div></div>
 </section>
-<div class="foot">Vihan Telecom Services · Employee Portal</div>
-</main>
+<section id="reports" class="section">
+<div class="panel"><h2>Daily Work Report</h2><form id="reportForm"><label for="reportSite">Site</label><select id="reportSite" required><option value="">Select site</option></select><label for="workDate">Work Date</label><input id="workDate" type="date" required><label for="workDescription">Work Details</label><textarea id="workDescription" required maxlength="3000" placeholder="Describe today's work completed, pending work and issues…"></textarea><label for="workPhoto">Work Photo (optional)</label><input id="workPhoto" type="file" accept="image/*" capture="environment"><div class="muted">Photo is uploaded to the private company storage bucket.</div><button class="btn" id="reportSubmit">Submit Daily Report</button></form><div id="reportMsg" class="muted"></div></div>
+<div class="panel"><div class="toolbar"><h2>My Recent Reports</h2><button id="reportRefresh" class="btn small secondary">Refresh</button></div><div id="reportsList" class="muted">Loading…</div></div>
+</section>
+<section id="sites" class="section"><div class="panel"><div class="toolbar"><h2>Sites</h2><button id="sitesRefresh" class="btn small secondary">Refresh</button></div><div class="muted" style="margin-top:7px">Sites available to your employee account.</div><div id="sitesList">Loading…</div><div id="sitesError" class="error"></div></div></section>
+</section><div class="foot">Vihan Telecom Services · Employee Mobile App</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://bemjmqaubvykkhfmleei.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5vIEWlf16ymzIIgkscp9ww_Px3Az2qv';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let profile=null;
-const $=id=>document.getElementById(id);
-function showError(id,msg){$(id).textContent=msg||''}
-async function loadSites(){
- $('sitesList').innerHTML='<p class="muted">Loading sites…</p>';showError('sitesError','');
- const {data,error}=await sb.from('sites').select('id,client,name,code,address,status,allocation_date,completion_date').order('created_at',{ascending:false});
- if(error){$('sitesList').innerHTML='';showError('sitesError',error.message+' — Ask admin to enable Sites view permission.');return}
- if(!data?.length){$('sitesList').innerHTML='<p class="muted">No sites available for this account yet.</p>';return}
- $('sitesList').innerHTML=data.map(s=>{const status=s.status||'Pending';const cls=status==='Completed'?'done':status==='In Progress'?'progress':'';return '<article class="site"><div class="siteTop"><strong>'+esc(s.name)+'</strong><span class="pill '+cls+'">'+esc(status)+'</span></div><p>Site Code: '+esc(s.code)+' · '+esc(s.client)+'</p>'+(s.address?'<p>'+esc(s.address)+'</p>':'')+'<p>Allocation: '+esc(s.allocation_date||'—')+' · Completion: '+esc(s.completion_date||'—')+'</p></article>'}).join('');
-}
+const PHOTO_BUCKET='employee-work-photos';const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let profile=null,sites=[],activeAttendance=null;const $=id=>document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function login(e){
- e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';showError('loginError','');
+function msg(id,text,type='muted'){$(id).className=type;$(id).textContent=text||''}
+function setTab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+async function loadSites(){
+ $('sitesList').innerHTML='<p class="muted">Loading sites…</p>';msg('sitesError','');
+ const {data,error}=await sb.from('sites').select('id,client,name,code,address,status,allocation_date,completion_date').order('created_at',{ascending:false});
+ if(error){$('sitesList').innerHTML='';msg('sitesError',error.message+' — Ask admin to enable Sites view permission.','error');return}
+ sites=data||[];const opts='<option value="">Select site (optional)</option>'+sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.code)+'</option>').join('');
+ $('attendanceSite').innerHTML=opts;$('reportSite').innerHTML='<option value="">Select site</option>'+sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.code)+'</option>').join('');
+ if(!sites.length){$('sitesList').innerHTML='<p class="muted">No sites available.</p>';return}
+ $('sitesList').innerHTML=sites.map(s=>{let st=s.status||'Pending',cls=st==='Completed'?'done':st==='In Progress'?'progress':'';return '<article class="site"><div class="siteTop"><strong>'+esc(s.name)+'</strong><span class="pill '+cls+'">'+esc(st)+'</span></div><p>Site Code: '+esc(s.code)+' · '+esc(s.client)+'</p>'+(s.address?'<p>'+esc(s.address)+'</p>':'')+'<p>Allocation: '+esc(s.allocation_date||'—')+' · Completion: '+esc(s.completion_date||'—')+'</p></article>'}).join('');
+}
+function getGPS(){return new Promise((resolve,reject)=>{if(!navigator.geolocation)return reject(new Error('GPS is not supported on this device.'));navigator.geolocation.getCurrentPosition(p=>resolve({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy}),e=>reject(new Error(e.message||'Could not get GPS location.')),{enableHighAccuracy:true,timeout:20000,maximumAge:0})})}
+async function loadAttendance(){
+ const {data,error}=await sb.from('attendance').select('id,site_id,check_in,check_out,latitude,longitude,notes').eq('user_id',(await sb.auth.getUser()).data.user.id).order('check_in',{ascending:false}).limit(12);
+ if(error){$('attendanceList').innerHTML='<p class="error">'+esc(error.message)+'</p>';return}
+ activeAttendance=(data||[]).find(x=>!x.check_out)||null;$('checkInBtn').disabled=!!activeAttendance;$('checkOutBtn').disabled=!activeAttendance;
+ $('attendanceList')=(null); // placeholder
+ $('attendanceList').innerHTML=(data||[]).length?(data||[]).map(a=>{let s=sites.find(x=>x.id===a.site_id);return '<article class="record"><strong>'+(s?esc(s.name):'Site not selected')+'</strong><p>In: '+esc(a.check_in?new Date(a.check_in).toLocaleString():'—')+' · Out: '+esc(a.check_out?new Date(a.check_out).toLocaleString():'Pending')+'</p><p>GPS: '+(a.latitude!=null?Number(a.latitude).toFixed(5)+', '+Number(a.longitude).toFixed(5):'—')+'</p></article>'}).join(''):'<p class="muted">No attendance records yet.</p>';
+}
+async function attendanceAction(kind){
+ const btn=kind==='in'?'checkInBtn':'checkOutBtn';$(btn).disabled=true;msg('attendanceMsg','Getting GPS location…');
  try{
-  const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;
-  const {data:p,error:pe}=await sb.from('profiles').select('full_name,role,is_active,module_permissions').eq('id',data.user.id).single();if(pe)throw pe;
-  if(!p||!p.is_active)throw new Error('This account is inactive.');
-  if(p.role!=='employee')throw new Error('This login is not an Employee account.');
-  profile=p;$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('employeeName').textContent=p.full_name||'Employee';$('welcome').textContent='Welcome, '+(p.full_name||'Employee');await loadSites();
- }catch(err){showError('loginError',err.message||'Login failed');await sb.auth.signOut().catch(()=>{})}
+  const gps=await getGPS(),user=(await sb.auth.getUser()).data.user;if(!user)throw new Error('Please login again.');
+  if(kind==='in'){
+   const payload={user_id:user.id,site_id:$('attendanceSite').value||null,check_in:new Date().toISOString(),latitude:gps.lat,longitude:gps.lng,notes:'GPS accuracy: '+Math.round(gps.accuracy)+' m'};
+   const {error}=await sb.from('attendance').insert(payload);if(error)throw error;msg('attendanceMsg','GPS check-in saved successfully.','ok');
+  }else{
+   if(!activeAttendance)throw new Error('No active check-in found.');
+   const {error}=await sb.from('attendance').update({check_out:new Date().toISOString(),notes:'GPS checkout: '+gps.lat+','+gps.lng+'; accuracy '+Math.round(gps.accuracy)+' m'}).eq('id',activeAttendance.id).eq('user_id',user.id);if(error)throw error;msg('attendanceMsg','GPS check-out saved successfully.','ok');
+  }
+  await loadAttendance();
+ }catch(e){msg('attendanceMsg',e.message,'error');$(btn).disabled=false}
+}
+async function loadReports(){
+ const user=(await sb.auth.getUser()).data.user;const {data,error}=await sb.from('employee_daily_reports').select('id,site_id,work_date,description,photo_path,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(10);
+ if(error){$('reportsList').innerHTML='<p class="error">'+esc(error.message)+'</p>';return}
+ if(!data?.length){$('reportsList').innerHTML='<p class="muted">No reports submitted yet.</p>';return}
+ const cards=await Promise.all(data.map(async r=>{let site=sites.find(s=>s.id===r.site_id),photo='';if(r.photo_path){const {data:signed}=await sb.storage.from(PHOTO_BUCKET).createSignedUrl(r.photo_path,1800);if(signed?.signedUrl)photo='<p><a href="'+esc(signed.signedUrl)+'" target="_blank" rel="noopener">View work photo</a></p>'}return '<article class="record"><strong>'+esc(site?.name||'Site')+' · '+esc(r.work_date)+'</strong><p>'+esc(r.description)+'</p>'+photo+'</article>'}));
+ $('reportsList').innerHTML=cards.join('');
+}
+async function submitReport(e){
+ e.preventDefault();$('reportSubmit').disabled=true;msg('reportMsg','Submitting report…');
+ let photoPath=null;
+ try{
+  const user=(await sb.auth.getUser()).data.user;if(!user)throw new Error('Please login again.');
+  const file=$('workPhoto').files[0];
+  if(file){if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');if(file.size>8*1024*1024)throw new Error('Photo must be 8 MB or smaller.');const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'').toLowerCase()||'jpg';photoPath=user.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await sb.storage.from(PHOTO_BUCKET).upload(photoPath,file,{contentType:file.type,upsert:false});if(upErr)throw upErr}
+  const payload={user_id:user.id,site_id:$('reportSite').value,work_date:$('workDate').value,description:$('workDescription').value.trim(),photo_path:photoPath};
+  const {error}=await sb.from('employee_daily_reports').insert(payload);if(error)throw error;
+  $('reportForm').reset();$('workDate').value=new Date().toISOString().slice(0,10);msg('reportMsg','Daily report submitted successfully.','ok');await loadReports();
+ }catch(e){msg('reportMsg',e.message,'error')}
+ finally{$('reportSubmit').disabled=false}
+}
+async function login(e){
+ e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';msg('loginError','');
+ try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;
+ const {data:p,error:pe}=await sb.from('profiles').select('full_name,role,is_active,module_permissions').eq('id',data.user.id).single();if(pe)throw pe;
+ if(!p||!p.is_active)throw new Error('This account is inactive.');if(p.role!=='employee')throw new Error('This login is not an Employee account.');
+ profile=p;$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('employeeName').textContent=p.full_name||'Employee';$('welcome').textContent='Welcome, '+(p.full_name||'Employee');$('workDate').value=new Date().toISOString().slice(0,10);
+ await loadSites();await loadAttendance();await loadReports();
+ }catch(err){msg('loginError',err.message||'Login failed','error');await sb.auth.signOut().catch(()=>{})}
  finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Login Securely'}
 }
-async function logout(){await sb.auth.signOut();profile=null;$('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('password').value=''}
-$('loginForm').addEventListener('submit',login);$('logoutBtn').addEventListener('click',logout);$('refreshBtn').addEventListener('click',loadSites);
-let deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').classList.remove('hidden')});
-$('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').classList.add('hidden')});
+async function logout(){await sb.auth.signOut();profile=null;activeAttendance=null;$('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('password').value=''}
+$('loginForm').addEventListener('submit',login);$('logoutBtn').addEventListener('click',logout);$('sitesRefresh').addEventListener('click',async()=>{await loadSites();await loadAttendance()});$('attendanceRefresh').addEventListener('click',loadAttendance);$('reportRefresh').addEventListener('click',loadReports);$('checkInBtn').addEventListener('click',()=>attendanceAction('in'));$('checkOutBtn').addEventListener('click',()=>attendanceAction('out'));$('reportForm').addEventListener('submit',submitReport);
+let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').classList.remove('hidden')});$('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').classList.add('hidden')});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
-</script>
-</body></html>
+</script></body></html>
