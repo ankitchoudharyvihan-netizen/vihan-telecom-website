@@ -188,4 +188,5 @@ function enterDemoMode(){
  setTab('reports');
 }
 $('demoLoginBtn').addEventListener('click',enterDemoMode);
+if(new URLSearchParams(location.search).get('demo')==='1')enterDemoMode();
 </script></body></html>
