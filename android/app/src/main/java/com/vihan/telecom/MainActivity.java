@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
         LinearLayout screen=column();screen.setGravity(Gravity.CENTER);screen.setPadding(24,24,24,24);
         screen.setBackground(gradient(0xfff5fbff,0xffb9dcff,0));setContentView(screen);
         ImageView mark=logo(154);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(154,154);lp.bottomMargin=14;screen.addView(mark,lp);
-        TextView brand=text("VIHAN",38,0xff071d58,true);brand.setGravity(Gravity.CENTER);screen.addView(brand);
+        TextView brand=text("VIHAN+",38,0xff071d58,true);brand.setGravity(Gravity.CENTER);screen.addView(brand);
         TextView sub=text("Telecom Services",21,0xff071d58,true);sub.setGravity(Gravity.CENTER);screen.addView(sub);
         TextView slogan=text("Your Connectivity.\nOur Responsibility.",17,0xff071d58,true);slogan.setGravity(Gravity.CENTER);slogan.setPadding(0,22,0,24);screen.addView(slogan);
         ProgressBar progress=new ProgressBar(this);screen.addView(progress,new LinearLayout.LayoutParams(38,38));
@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(root);screen.addView(scroll,new FrameLayout.LayoutParams(-1,-1));setContentView(screen);
         LinearLayout brand=column();brand.setGravity(Gravity.CENTER);brand.setPadding(0,8,0,18);
         ImageView mark=logo(104);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(104,104);lp.bottomMargin=4;brand.addView(mark,lp);
-        TextView name=text("VIHAN",34,0xff071d58,true);name.setGravity(Gravity.CENTER);brand.addView(name);
+        TextView name=text("VIHAN+",34,0xff071d58,true);name.setGravity(Gravity.CENTER);brand.addView(name);
         TextView sub=text("Telecom Services",17,0xff071d58,true);sub.setGravity(Gravity.CENTER);brand.addView(sub);
         TextView tagline=text("Your Connectivity. Our Responsibility.",12,0xff071d58,true);tagline.setGravity(Gravity.CENTER);tagline.setPadding(0,5,0,0);brand.addView(tagline);root.addView(brand);
         LinearLayout card=column();card.setPadding(18,17,18,18);card.setBackground(bg(0xfffbfdff,22));card.setElevation(8);
@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
         TextView menu=text("☰",27,Color.WHITE,true);top.addView(menu,new LinearLayout.LayoutParams(42,48));menu.setGravity(Gravity.CENTER);
         menu.setOnClickListener(v->showDrawer());
         top.addView(logo(46),new LinearLayout.LayoutParams(46,46));
-        LinearLayout brand=column();brand.setPadding(10,0,0,0);brand.addView(text("VIHAN",20,Color.WHITE,true));brand.addView(text("Telecom Services",11,0xffd9eaff,false));
+        LinearLayout brand=column();brand.setPadding(10,0,0,0);brand.addView(text("VIHAN+",20,Color.WHITE,true));brand.addView(text("Telecom Services",11,0xffd9eaff,false));
         top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         TextView bell=text("♟",22,Color.WHITE,true);bell.setPadding(8,0,8,0);top.addView(bell);
         root.addView(top);
@@ -174,7 +174,7 @@ public class MainActivity extends Activity {
     private void showDrawer(){
         final android.app.Dialog dialog=new android.app.Dialog(this);
         LinearLayout panel=column();panel.setPadding(18,24,18,18);panel.setBackground(gradient(0xff061b4b,0xff073d88,0));
-        LinearLayout head=row();head.addView(logo(52),new LinearLayout.LayoutParams(52,52));LinearLayout b=column();b.setPadding(10,0,0,0);b.addView(text("VIHAN",21,Color.WHITE,true));b.addView(text("Telecom Services",11,0xffd5eaff,false));head.addView(b);panel.addView(head);
+        LinearLayout head=row();head.addView(logo(52),new LinearLayout.LayoutParams(52,52));LinearLayout b=column();b.setPadding(10,0,0,0);b.addView(text("VIHAN+",21,Color.WHITE,true));b.addView(text("Telecom Services",11,0xffd5eaff,false));head.addView(b);panel.addView(head);
         TextView role=text("♛  "+userRole.toUpperCase(),13,0xffffd45c,true);role.setGravity(Gravity.CENTER);role.setPadding(0,20,0,16);panel.addView(role);
         String[] names={"Dashboard","Sites & Projects","PO & Invoices","Employees","GPS Attendance","Vehicle KM","Warehouse Inventory","Expenses & Profit","Reports","Settings","Logout"};
         String[] icons={"⌂","♧","▤","♟","⌖","▣","▦","₹","▥","⚙","⇥"};
