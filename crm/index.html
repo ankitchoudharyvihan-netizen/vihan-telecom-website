@@ -222,4 +222,30 @@ async function loadMaterialApprovals(){if(!canApproveMaterials())return;const bo
 async function loadSiteInventory(){if(!canApproveMaterials())return;const body=el('siteInventoryRows');if(!body)return;body.innerHTML='<tr><td colspan="6" class="empty">Loading site inventory…</td></tr>';const {data:allocations,error}=await supabaseClient.from('site_material_requests').select('id,site_id,material_name,quantity,unit').eq('status','Approved').order('created_at',{ascending:false}).limit(500);if(error){body.innerHTML='<tr><td colspan="6" class="empty">'+safe(error.message)+'</td></tr>';return;}const ids=(allocations||[]).map(x=>x.id);let usage=[];if(ids.length){const {data,error:usageError}=await supabaseClient.from('site_material_usage').select('request_id,used_quantity').in('request_id',ids);if(usageError){body.innerHTML='<tr><td colspan="6" class="empty">'+safe(usageError.message)+'</td></tr>';return;}usage=data||[];}const used={};usage.forEach(x=>used[x.request_id]=(used[x.request_id]||0)+Number(x.used_quantity||0));body.innerHTML=allocations?.length?allocations.map(r=>{const site=db.sites.find(x=>x.id===r.site_id),u=used[r.id]||0,remaining=Math.max(0,Number(r.quantity)-u);return '<tr><td>'+safe(site?site.client+' / '+site.name+' ('+site.code+')':r.site_id)+'</td><td>'+safe(r.material_name)+'</td><td>'+safe(r.quantity)+'</td><td>'+u+'</td><td><b>'+remaining+'</b></td><td>'+safe(r.unit)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">No approved site material allocated yet.</td></tr>';}
 async function decideMaterialRequest(id,status){if(!canApproveMaterials())return alert('Only Admin, Manager or CTO can approve.');const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return alert('Please login again.');const note=el('approvalNote_'+id)?.value.trim()||null;const {error}=await supabaseClient.from('site_material_requests').update({status,approved_by:user.id,approval_note:note}).eq('id',id);if(error){alert('Could not update request: '+error.message);return;}await loadMaterialApprovals();if(status==='Approved')await loadSiteInventory();alert('Material request '+status.toLowerCase()+'.');}
 function renderReports(){el('reportCards').innerHTML=card('Sites',db.sites.length)+card('POs',db.pos.length)+card('Invoices',db.invoices.length)+card('Expenses',db.expenses.length)}function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vihan-portal-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}function exportExcel(){const tables=Object.entries(db).filter(([name,rows])=>Array.isArray(rows));const xmlEscape=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&apos;');const sheets=tables.map(([name,rows])=>{const columns=[...new Set(rows.flatMap(row=>Object.keys(row||{})))];const sheetName=xmlEscape(name.slice(0,31));const rowXml=(values)=>'<Row>'+values.map(value=>'<Cell><Data ss:Type="String">'+xmlEscape(typeof value==='object'&&value!==null?JSON.stringify(value):value)+'</Data></Cell>').join('')+'</Row>';return '<Worksheet ss:Name="'+sheetName+'"><Table>'+(columns.length?rowXml(columns):rowXml(['Info']))+rows.map(row=>rowXml(columns.length?columns.map(key=>row?.[key]):['No records'])).join('')+'</Table></Worksheet>'}).join('');const workbook='<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+sheets+'</Workbook>';const blob=new Blob([workbook],{type:'application/vnd.ms-excel;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vihan-crm-export-'+new Date().toISOString().slice(0,10)+'.xls';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(!confirm('Restore backup? Existing portal data will be replaced.'))return;db={...emptyDB,...data};save();alert('Backup restored successfully.')}catch(err){alert('Invalid backup file')}};r.readAsText(f);e.target.value=''}
+
+/* Restore the existing Supabase login session after refresh/reopen. */
+async function restorePortalSession(){
+ try{
+  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session?.user)return;
+  const {data:profile,error}=await supabaseClient.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).single();
+  if(error)throw error;
+  if(!profile||!profile.is_active){await supabaseClient.auth.signOut();return;}
+  userRole=profile.role==='authorization'?'auth':profile.role;
+  window.vihanProfile={...profile,id:session.user.id};
+  el('login').classList.add('hidden');
+  el('application').classList.remove('hidden');
+  el('role').textContent=String(profile.role||'').toUpperCase();
+  el('loggedUser').textContent=profile.full_name||session.user.email||'User';
+  document.querySelectorAll('.adminOnly').forEach(x=>x.classList.toggle('hidden',!isAdmin()));
+  document.querySelectorAll('.approverOnly').forEach(x=>x.classList.toggle('hidden',!canApproveMaterials()));
+  await loadSitesFromSupabase();
+  await loadEbRecords();
+  renderAll();
+  if(canApproveMaterials()){await loadMaterialApprovals();await loadSiteInventory();}
+  page('dashboard',document.querySelector('.nav button'));
+ }catch(err){console.error('Session restore failed:',err);el('loginError').textContent='Session restore failed. Please sign in again.';}
+}
+document.addEventListener('DOMContentLoaded',restorePortalSession);
 </script></body></html>
