@@ -118,7 +118,8 @@ public class MainActivity extends Activity {
         root.addView(card,new LinearLayout.LayoutParams(-1,-2));
         TextView copyright=text("© 2026 VIHAN Telecom Services",10,0xff123a78,true);copyright.setGravity(Gravity.CENTER);copyright.setPadding(0,14,0,0);root.addView(copyright);
     }
-    private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}\n    private void styleField(EditText e){e.setTextSize(15);e.setPadding(dp(14),dp(6),dp(14),dp(6));e.setBackground(bg(0xfff2f6fc,14));e.setMinimumHeight(dp(52));e.setBackgroundTintList(null);}
+    private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
+    private void styleField(EditText e){e.setTextSize(15);e.setPadding(dp(14),dp(6),dp(14),dp(6));e.setBackground(bg(0xfff2f6fc,14));e.setMinimumHeight(dp(52));e.setBackgroundTintList(null);}
     private Button button(String label){Button b=new Button(this);b.setText(label);b.setTextColor(Color.WHITE);b.setTextSize(14);b.setTypeface(null,Typeface.BOLD);b.setAllCaps(false);b.setBackground(gradient(blue,navy,14));return b;}
     private void showDashboard(){
         root=column();root.setBackgroundColor(0xffeef4fc);setContentView(root);
