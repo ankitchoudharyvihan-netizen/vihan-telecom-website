@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private SharedPreferences prefs;
     private String accessToken = "", userName = "VIHAN User", userRole = "employee";
-    private JSONArray sites = new JSONArray();
+    private JSONArray sites = new JSONArray();\n    private boolean sitesLoaded = false;
     private LinearLayout root, body;
     private int navy = Color.rgb(5,22,52), blue = Color.rgb(0,105,220), cyan = Color.rgb(0,190,240);
 
@@ -114,7 +114,7 @@ public class MainActivity extends Activity {
         String[][] items={{"📡","Sites & Projects"},{"🧾","PO & Invoices"},{"👥","Employees"},{"📍","GPS Attendance"},{"🚗","Vehicle KM"},{"📦","Warehouse Inventory"},{"📊","Expenses & Profit"},{"⚡","EB / Meter Tracking"},{"📈","Reports & Backup"},{"⚙","Settings"}};
         for(int i=0;i<items.length;i+=2){LinearLayout r=row();r.addView(tile(items[i][0],items[i][1]),new LinearLayout.LayoutParams(0,105,1));if(i+1<items.length)r.addView(tile(items[i+1][0],items[i+1][1]),new LinearLayout.LayoutParams(0,105,1));body.addView(r);}
         TextView logout=text("Sign out",14,0xffc34242,true);logout.setGravity(Gravity.CENTER);logout.setPadding(0,22,0,14);logout.setOnClickListener(v->{prefs.edit().clear().apply();accessToken="";showLogin();});body.addView(logout);
-        io.execute(()->{try{JSONArray data=requestArray("GET","/rest/v1/sites?select=id&limit=1000",null,accessToken);sites=data;runOnUiThread(()->showDashboard());}catch(Exception ignored){}});
+        if (!sitesLoaded) io.execute(()->{try{JSONArray data=requestArray("GET","/rest/v1/sites?select=id&limit=1000",null,accessToken);sites=data;sitesLoaded=true;runOnUiThread(()->showDashboard());}catch(Exception ignored){sitesLoaded=true;}});
     }
     private View metric(String label,String value,int color){LinearLayout c=column();c.setPadding(14,12,10,10);c.setBackground(bg(Color.WHITE,16));TextView a=text(label,12,0xff6e7d92,false),b=text(value,22,color,true);c.addView(a);c.addView(b);return c;}
     private View tile(String icon,String label){LinearLayout c=column();c.setGravity(Gravity.CENTER);c.setPadding(8,10,8,10);c.setBackground(bg(Color.WHITE,17));TextView i=text(icon,27,blue,true);i.setGravity(Gravity.CENTER);c.addView(i);TextView t=text(label,13,navy,true);t.setGravity(Gravity.CENTER);t.setPadding(0,7,0,0);c.addView(t);c.setOnClickListener(v->openModule(label));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-1,1);p.setMargins(0,0,10,10);c.setElevation(3);return c;}
