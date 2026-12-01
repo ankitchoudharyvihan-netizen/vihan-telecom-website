@@ -28,7 +28,7 @@ header{background:radial-gradient(circle at 90% 5%,#28547c 0,transparent 34%),li
 <header><div class="brand">VIHAN TELECOM SERVICES</div><div class="headrow"><div><h1>Telecom Command Center</h1><div class="sub" id="welcome">Employee Operations Workspace</div></div><button id="installBtn" class="btn small secondary hidden" type="button">Install App</button></div></header>
 <main>
 <section id="loginPanel" class="panel"><h2>Employee Login</h2><div class="muted">Sign in using the employee account created by your administrator.</div>
-<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required placeholder="Employee email"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"><button class="btn" id="loginBtn">Login Securely</button></form><div id="loginError" class="error"></div></section>
+<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required placeholder="Employee email"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"><button class="btn" id="loginBtn">Login Securely</button></form><button class="btn gold" type="button" id="demoLoginBtn">Explore Demo App</button><div class="muted">Demo mode uses sample information only. No company records are changed.</div><div id="loginError" class="error"></div></section>
 <section id="appPanel" class="hidden">
 <div class="panel"><div class="section-title">My Operations Overview</div><div class="dashboard-grid"><div class="dash-card"><span class="dash-icon">⌂</span><strong id="dashTotal">0</strong><small>Assigned Sites</small></div><div class="dash-card"><span class="dash-icon">◷</span><strong id="dashPending">0</strong><small>Pending Sites</small></div><div class="dash-card"><span class="dash-icon">✓</span><strong id="dashCompleted">0</strong><small>Completed Sites</small></div><div class="dash-card"><span class="dash-icon">↗</span><strong id="dashProgress">0%</strong><small>Site Completion</small></div></div><div class="section-title">Client-wise Pending Sites</div><div id="clientPendingList" class="muted">Loading client summary…</div></div>
 <div class="panel"><div class="headrow"><div><h2 id="employeeName">Welcome</h2><div class="muted">Employee workspace</div></div><button id="logoutBtn" class="btn small secondary">Logout</button></div></div>
@@ -163,4 +163,29 @@ async function logout(){await sb.auth.signOut();profile=null;$('appPanel').class
 $('loginForm').addEventListener('submit',login);$('logoutBtn').addEventListener('click',logout);$('sitesRefresh').addEventListener('click',loadSites);$('reportRefresh').addEventListener('click',loadReports);$('reportForm').addEventListener('submit',submitReport);$('materialForm').addEventListener('submit',submitMaterial);$('usageForm').addEventListener('submit',submitUsage);$('usageRefresh').addEventListener('click',loadSiteInventory);$('expenseForm').addEventListener('submit',submitExpense);$('pendingRefresh').addEventListener('click',async()=>{await loadSites();renderPendingSites()});$('materialRefresh').addEventListener('click',loadMaterialRequests);$('usageDate').value=new Date().toISOString().slice(0,10);$('expenseRefresh').addEventListener('click',loadSiteExpenses);
 let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').classList.remove('hidden')});$('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').classList.add('hidden')});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
+
+/* Read-only demo preview: sample data only, no Supabase writes */
+let demoMode=false;
+function enterDemoMode(){
+ demoMode=true;profile={full_name:'Demo Employee',role:'employee',is_active:true};
+ sites=[
+  {id:'demo-001',client:'Jio',name:'Loni Tower Site',code:'3245173',address:'Loni, Delhi NCR',status:'In Progress',allocation_date:'2026-11-20',completion_date:'2026-12-05'},
+  {id:'demo-002',client:'Airtel',name:'Bawana IBS Site',code:'3245188',address:'Bawana Industrial Area',status:'Pending',allocation_date:'2026-11-25',completion_date:'2026-12-08'},
+  {id:'demo-003',client:'Jio',name:'Jeevan Nagar Site',code:'3245192',address:'Jeevan Nagar, Delhi',status:'Completed',allocation_date:'2026-11-10',completion_date:'2026-11-28'}
+ ];
+ $('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');
+ $('employeeName').textContent='Demo Employee';$('welcome').textContent='DEMO MODE · Sample information only';
+ const banner=document.createElement('div');banner.id='demoBanner';banner.className='panel';banner.innerHTML='<strong style="color:#93610c">DEMO PREVIEW</strong><div class="muted">Sample data only. Submissions, approvals and live company records are disabled.</div>';$('appPanel').prepend(banner);
+ renderMobileDashboard();renderPendingSites();
+ $('sitesList').innerHTML=sites.map(s=>'<article class="site"><div class="siteTop"><strong>'+esc(s.name)+'</strong><span class="pill '+(s.status==='Completed'?'done':'progress')+'">'+esc(s.status)+'</span></div><p>Site Code: '+esc(s.code)+' · '+esc(s.client)+'</p><p>'+esc(s.address)+'</p><p>Allocation: '+esc(s.allocation_date)+' · Completion: '+esc(s.completion_date)+'</p></article>').join('');
+ $('reportsList').innerHTML='<article class="record"><strong>Loni Tower Site · 2026-12-01</strong><p>EB earthing work completed 70%. Pole installation and meter coordination pending.</p></article><article class="record"><strong>Bawana IBS Site · 2026-11-30</strong><p>Site survey completed. Material requirement submitted to manager.</p></article>';
+ $('materialsList').innerHTML='<article class="record"><strong>GI Earthing Strip</strong><span class="pill">Approved</span><p>Site: Loni Tower Site · Qty: 40 Meter</p><p>Sample approved allocation</p></article><article class="record"><strong>Power Cable</strong><span class="pill progress">Pending</span><p>Site: Bawana IBS Site · Qty: 25 Meter</p></article>';
+ $('siteBalanceList').innerHTML='<article class="record"><strong>Loni Tower Site · GI Earthing Strip</strong><p>Allocated: 40 Meter · Used: 25 Meter</p><p><b>Balance: 15 Meter</b></p></article>';
+ $('expensesList').innerHTML='<article class="record"><strong>₹1,250 · Travel / Fuel</strong><span class="pill">Submitted</span><p>Site: Loni Tower Site · Date: 2026-12-01</p><p>Sample site visit travel expense</p></article>';
+ ['reportForm','materialForm','usageForm','expenseForm'].forEach(id=>{const form=$(id);if(form){form.querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=true);}});
+ ['reportRefresh','sitesRefresh','pendingRefresh','materialRefresh','usageRefresh','expenseRefresh'].forEach(id=>{if($(id))$(id).disabled=true;});
+ $('logoutBtn').textContent='Exit Demo';$('logoutBtn').onclick=()=>{demoMode=false;location.reload()};
+ setTab('reports');
+}
+$('demoLoginBtn').addEventListener('click',enterDemoMode);
 </script></body></html>
