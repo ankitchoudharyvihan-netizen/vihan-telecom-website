@@ -112,6 +112,30 @@ textarea{min-height:96px}
  .dash-card strong{font-size:25px}
 }
 
+
+/* VIHAN Telecom identity — tower & signal visual language */
+header{isolation:isolate;min-height:220px;background:
+ radial-gradient(ellipse at 88% 25%,#1e6b9b55 0,transparent 35%),
+ linear-gradient(112deg,#061426 0%,#0b2b49 52%,#124b70 100%)}
+header:before{content:"";position:absolute;z-index:-1;right:2%;top:5px;width:190px;height:205px;opacity:.68;background-repeat:no-repeat;background-position:center;background-size:contain;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 210' fill='none'%3E%3Cg stroke='%237cc7ed' stroke-width='1.6' opacity='.85'%3E%3Cpath d='M95 18 48 190M95 18l47 172M63 135h64M56 160h78M70 108h50M77 80h36M85 48h20M95 18v172M58 125l74 45M132 125l-74 45M68 91l54 39M122 91 68 130M78 62l34 28M112 62 78 90'/%3E%3Cpath d='M95 18 82 7h26L95 18Z'/%3E%3C/g%3E%3Cg stroke='%23e1bd70' stroke-width='1.5' opacity='.9'%3E%3Cpath d='M95 20V4M95 18 82 7M95 18l13-11'/%3E%3C/g%3E%3Cg stroke='%237cc7ed' stroke-width='1.4' opacity='.7'%3E%3Cpath d='M76 20Q95 0 114 20M66 12Q95-18 124 12M85 29Q95 19 105 29'/%3E%3C/g%3E%3C/svg%3E");
+ pointer-events:none}
+header:after{width:250px;height:250px;right:-90px;top:-115px;border-color:#8ad5f022;box-shadow:0 0 0 28px #8ad5f010,0 0 0 58px #8ad5f008}
+header .brand{position:relative;z-index:2;color:#e8c978;letter-spacing:2.6px}
+header .brand:before{content:"V";width:34px;height:34px;border-radius:10px;border:1px solid #e3c273;background:linear-gradient(145deg,#1c5a80,#09233c);box-shadow:0 0 18px #64b8e533}
+header .headrow{z-index:2;max-width:640px}
+header h1{max-width:340px;font-size:26px;line-height:1.16;text-transform:uppercase;letter-spacing:.4px;text-shadow:0 2px 15px #0005}
+header .sub{max-width:270px;color:#b9d9eb;letter-spacing:.35px}
+header .sub:after{content:"  •  TOWER INFRASTRUCTURE  •  NETWORK OPERATIONS";display:block;margin-top:9px;font-size:8px;font-weight:800;letter-spacing:1.15px;color:#e0c47c}
+body{background:linear-gradient(180deg,#e9f1f7 0,#f4f7fa 330px,#f4f6f9 100%)}
+.dash-card{border-top:3px solid #2a79a8;background:linear-gradient(145deg,#fff,#f5f9fc)}
+.dash-card .dash-icon{color:#1676a9!important;background:#e7f3f9}
+.section-title{display:flex;align-items:center;gap:8px}
+.section-title:before{content:"";width:4px;height:17px;border-radius:4px;background:linear-gradient(#2c91c4,#d4b15e)}
+.tab.active{background:linear-gradient(130deg,#082542,#17658f)}
+.btn{background:linear-gradient(130deg,#0c4269,#1679a8)}
+@media(max-width:420px){header:before{right:-28px;width:155px;opacity:.48}header h1{max-width:255px;font-size:22px}header .sub{max-width:230px}}
+
 </style></head><body>
 <header><div class="brand">VIHAN TELECOM SERVICES</div><div class="headrow"><div><h1>Telecom Command Center</h1><div class="sub" id="welcome">Employee Operations Workspace</div></div><button id="installBtn" class="btn small secondary hidden" type="button">Install App</button></div></header>
 <main>
