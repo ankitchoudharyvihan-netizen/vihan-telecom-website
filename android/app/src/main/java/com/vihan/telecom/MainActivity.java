@@ -47,9 +47,20 @@ public class MainActivity extends Activity {
         accessToken = prefs.getString("access_token", "");
         userName = prefs.getString("full_name", "VIHAN User");
         userRole = prefs.getString("role", "employee");
-        if (!accessToken.isEmpty()) showDashboard(); else showLogin();
+        showSplash();
     }
 
+    private void showSplash(){
+        LinearLayout screen=column();screen.setGravity(Gravity.CENTER);screen.setPadding(24,24,24,24);
+        screen.setBackground(gradient(0xfff5fbff,0xffb9dcff,0));setContentView(screen);
+        ImageView mark=logo(154);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(154,154);lp.bottomMargin=14;screen.addView(mark,lp);
+        TextView brand=text("VIHAN",38,0xff071d58,true);brand.setGravity(Gravity.CENTER);screen.addView(brand);
+        TextView sub=text("Telecom Services",21,0xff071d58,true);sub.setGravity(Gravity.CENTER);screen.addView(sub);
+        TextView slogan=text("Your Connectivity.\nOur Responsibility.",17,0xff071d58,true);slogan.setGravity(Gravity.CENTER);slogan.setPadding(0,22,0,24);screen.addView(slogan);
+        ProgressBar progress=new ProgressBar(this);screen.addView(progress,new LinearLayout.LayoutParams(38,38));
+        TextView loading=text("Loading…",13,0xff071d58,true);loading.setPadding(0,8,0,0);screen.addView(loading);
+        new android.os.Handler().postDelayed(()->{if(!isFinishing()){if(!accessToken.isEmpty())showDashboard();else showLogin();}},1400);
+    }
     private GradientDrawable bg(int color, int radius) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color); d.setCornerRadius(radius); return d;
@@ -86,108 +97,26 @@ public class MainActivity extends Activity {
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER); iv.setBackground(bg(Color.WHITE,100)); iv.setPadding(3,3,3,3); return iv;
     }
     private void showLogin() {
-        FrameLayout screen = new FrameLayout(this);
-        screen.addView(new TelecomBackdrop(this), new FrameLayout.LayoutParams(-1,-1));
-        root = column();
-        root.setGravity(Gravity.CENTER);
-        root.setPadding(20,24,20,24);
-        root.setBackgroundColor(Color.TRANSPARENT);
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setClipToPadding(false);
-        scroll.addView(root);
-        screen.addView(scroll, new FrameLayout.LayoutParams(-1,-1));
-        setContentView(screen);
-
-        LinearLayout hero = column();
-        hero.setGravity(Gravity.CENTER);
-        hero.setPadding(0,10,0,24);
-        ImageView brandLogo = logo(88);
-        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(88,88);
-        logoParams.bottomMargin = 12;
-        hero.addView(brandLogo, logoParams);
-        TextView title = text("VIHAN+",34,Color.WHITE,true);
-        title.setGravity(Gravity.CENTER);
-        hero.addView(title);
-        TextView sub = text("TELECOM OPERATIONS PLATFORM",12,0xffd5edff,true);
-        sub.setGravity(Gravity.CENTER);
-        sub.setLetterSpacing(0.08f);
-        sub.setPadding(0,5,0,0);
-        hero.addView(sub);
-        root.addView(hero);
-
-        LinearLayout card = column();
-        card.setPadding(22,22,22,20);
-        card.setBackground(bg(0xfffbfdff,24));
-        card.setElevation(16);
-        TextView sign = text("Welcome Back",27,navy,true);
-        card.addView(sign);
-        TextView hint = text("Sign in to continue to your workspace",14,0xff718096,false);
-        hint.setPadding(0,5,0,18);
-        card.addView(hint);
-
-        TextView emailLabel = text("EMAIL ADDRESS",10,0xff52627a,true);
-        emailLabel.setLetterSpacing(0.09f);
-        card.addView(emailLabel);
-        EditText email = new EditText(this);
-        email.setSingleLine(true);
-        email.setHint("Enter your work email");
-        email.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        styleField(email);
-        LinearLayout.LayoutParams fieldParams = new LinearLayout.LayoutParams(-1,54);
-        fieldParams.topMargin = 7;
-        card.addView(email,fieldParams);
-
-        TextView passLabel = text("PASSWORD",10,0xff52627a,true);
-        passLabel.setLetterSpacing(0.09f);
-        passLabel.setPadding(0,15,0,0);
-        card.addView(passLabel);
-        EditText pass = new EditText(this);
-        pass.setSingleLine(true);
-        pass.setHint("Enter your password");
-        pass.setInputType(129);
-        styleField(pass);
-        LinearLayout.LayoutParams passParams = new LinearLayout.LayoutParams(-1,54);
-        passParams.topMargin = 7;
-        card.addView(pass,passParams);
-
-        TextView error = text("",12,0xffc62828,false);
-        error.setPadding(0,9,0,0);
-        card.addView(error);
-        Button login = button("SIGN IN  →");
-        login.setTextSize(15);
-        LinearLayout.LayoutParams loginParams = new LinearLayout.LayoutParams(-1,54);
-        loginParams.topMargin = 15;
-        card.addView(login,loginParams);
-        login.setOnClickListener(v->{
-            String e=email.getText().toString().trim(),p=pass.getText().toString();
-            if(e.isEmpty()||p.isEmpty()){error.setText("Please enter your email and password.");return;}
-            login.setEnabled(false);login.setText("Signing in…");error.setText("");
-            io.execute(()->{
-                try{
-                    JSONObject auth=new JSONObject();auth.put("email",e);auth.put("password",p);
-                    JSONObject result=request("POST","/auth/v1/token?grant_type=password",auth.toString(),null);
-                    String token=result.getString("access_token");
-                    String uid=result.getJSONObject("user").getString("id");
-                    JSONArray prof=requestArray("GET","/rest/v1/profiles?id=eq."+uid+"&select=full_name,role,is_active",null,token);
-                    if(prof.length()==0)throw new Exception("Profile not found. Please contact your administrator.");
-                    JSONObject pr=prof.getJSONObject(0);
-                    if(!pr.optBoolean("is_active",true))throw new Exception("Your account is inactive.");
-                    accessToken=token;userName=pr.optString("full_name",e);userRole=pr.optString("role","employee");
-                    prefs.edit().putString("access_token",token).putString("full_name",userName).putString("role",userRole).apply();
-                    runOnUiThread(()->showDashboard());
-                }catch(Exception ex){
-                    runOnUiThread(()->{login.setEnabled(true);login.setText("SIGN IN  →");error.setText(message(ex));});
-                }
-            });
-        });
+        FrameLayout screen=new FrameLayout(this);screen.addView(new LoginArtwork(this),new FrameLayout.LayoutParams(-1,-1));
+        root=column();root.setGravity(Gravity.CENTER_HORIZONTAL);root.setPadding(22,18,22,18);root.setBackgroundColor(Color.TRANSPARENT);
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(root);screen.addView(scroll,new FrameLayout.LayoutParams(-1,-1));setContentView(screen);
+        LinearLayout brand=column();brand.setGravity(Gravity.CENTER);brand.setPadding(0,8,0,18);
+        ImageView mark=logo(104);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(104,104);lp.bottomMargin=4;brand.addView(mark,lp);
+        TextView name=text("VIHAN",34,0xff071d58,true);name.setGravity(Gravity.CENTER);brand.addView(name);
+        TextView sub=text("Telecom Services",17,0xff071d58,true);sub.setGravity(Gravity.CENTER);brand.addView(sub);
+        TextView tagline=text("Your Connectivity. Our Responsibility.",12,0xff071d58,true);tagline.setGravity(Gravity.CENTER);tagline.setPadding(0,5,0,0);brand.addView(tagline);root.addView(brand);
+        LinearLayout card=column();card.setPadding(18,17,18,18);card.setBackground(bg(0xfffbfdff,22));card.setElevation(8);
+        TextView loginTitle=text("♟  Login",22,0xff071d58,true);loginTitle.setGravity(Gravity.CENTER);loginTitle.setPadding(0,0,0,12);card.addView(loginTitle);
+        EditText email=new EditText(this);email.setSingleLine(true);email.setHint("  Email / Username");email.setTextSize(15);email.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);styleField(email);
+        LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,50);fp.bottomMargin=8;card.addView(email,fp);
+        EditText pass=new EditText(this);pass.setSingleLine(true);pass.setHint("  Password");pass.setTextSize(15);pass.setInputType(129);styleField(pass);card.addView(pass,new LinearLayout.LayoutParams(-1,50));
+        LinearLayout options=row();CheckBox remember=new CheckBox(this);remember.setText("Remember Me");remember.setTextSize(11);remember.setTextColor(0xff263d69);remember.setChecked(true);options.addView(remember,new LinearLayout.LayoutParams(0,-2,1));
+        TextView forgot=text("Forgot Password?",11,0xff0759c9,true);options.addView(forgot);card.addView(options);
+        TextView error=text("",12,0xffc62828,false);error.setPadding(2,4,0,0);card.addView(error);
+        Button sign=button("Sign In");LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,50);bp.topMargin=7;card.addView(sign,bp);
+        sign.setOnClickListener(v->{String e=email.getText().toString().trim(),p=pass.getText().toString();if(e.isEmpty()||p.isEmpty()){error.setText("Please enter email and password.");return;}sign.setEnabled(false);sign.setText("Signing in…");io.execute(()->{try{JSONObject auth=new JSONObject();auth.put("email",e);auth.put("password",p);JSONObject result=request("POST","/auth/v1/token?grant_type=password",auth.toString(),null);String token=result.getString("access_token");String uid=result.getJSONObject("user").getString("id");JSONArray prof=requestArray("GET","/rest/v1/profiles?id=eq."+uid+"&select=full_name,role,is_active",null,token);if(prof.length()==0)throw new Exception("Profile not found. Contact administrator.");JSONObject pr=prof.getJSONObject(0);if(!pr.optBoolean("is_active",true))throw new Exception("Your account is inactive.");accessToken=token;userName=pr.optString("full_name",e);userRole=pr.optString("role","employee");prefs.edit().putString("access_token",token).putString("full_name",userName).putString("role",userRole).apply();runOnUiThread(()->showDashboard());}catch(Exception ex){runOnUiThread(()->{sign.setEnabled(true);sign.setText("Sign In");error.setText(message(ex));});}});});
         root.addView(card,new LinearLayout.LayoutParams(-1,-2));
-
-        TextView footer=text("CONNECT  •  MANAGE  •  GROW\nVIHAN TELECOM SERVICES",11,0xffd7ebff,true);
-        footer.setGravity(Gravity.CENTER);
-        footer.setLetterSpacing(0.06f);
-        footer.setPadding(0,20,0,0);
-        root.addView(footer);
+        TextView copyright=text("© 2026 VIHAN Telecom Services",10,0xff123a78,true);copyright.setGravity(Gravity.CENTER);copyright.setPadding(0,14,0,0);root.addView(copyright);
     }
     private void styleField(EditText e){e.setTextSize(15);e.setPadding(14,8,14,8);e.setBackground(bg(0xfff2f6fc,14));}
     private Button button(String label){Button b=new Button(this);b.setText(label);b.setTextColor(Color.WHITE);b.setTextSize(14);b.setTypeface(null,Typeface.BOLD);b.setAllCaps(false);b.setBackground(gradient(blue,navy,14));return b;}
@@ -297,36 +226,14 @@ public class MainActivity extends Activity {
     private String read(InputStream in)throws Exception{if(in==null)return "";ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))>0)out.write(b,0,n);return out.toString("UTF-8");}
     private String parseError(String s){try{JSONObject j=new JSONObject(s);return j.optString("msg",j.optString("message",j.optString("error_description",s)));}catch(Exception e){return s;}}
     private String message(Exception e){return e.getMessage()==null?"Unexpected error":e.getMessage();}
-    private class TelecomBackdrop extends View {
-        private final Paint p = new Paint(3);
-        TelecomBackdrop(Context c){super(c);}
-        @Override protected void onDraw(Canvas canvas){
-            super.onDraw(canvas);
-            float w=getWidth(),h=getHeight();
-            p.setShader(new android.graphics.LinearGradient(0,0,w,h,0xff03132f,0xff07559a,android.graphics.Shader.TileMode.CLAMP));
-            canvas.drawRect(0,0,w,h,p);p.setShader(null);
-            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.5f);
-            for(int i=0;i<4;i++){p.setColor(0x2539c8ff);canvas.drawCircle(w*0.78f,h*0.38f,90+i*48,p);}
-            p.setStyle(Paint.Style.FILL);
-            float base=h*0.88f;
-            p.setColor(0xff061d3e);
-            canvas.drawRect(0,base,w,h,p);
-            for(int i=0;i<13;i++){
-                float bw=w/13f+3,bx=i*bw;
-                float bh=(i%4+2)*h*0.018f;
-                canvas.drawRect(bx,base-bh,bx+bw-3,base,p);
-                p.setColor(0xff4bc9ff);
-                for(int y=0;y<3;y++)for(int x=0;x<2;x++)canvas.drawRect(bx+6+x*10,base-bh+7+y*12,bx+10+x*10,base-bh+12+y*12,p);
-                p.setColor(0xff061d3e);
-            }
-            float tx=w*0.76f, top=h*0.55f;
-            p.setColor(0xff8bdfff);p.setStrokeWidth(3);p.setStyle(Paint.Style.STROKE);
-            Path tower=new Path();tower.moveTo(tx,top);tower.lineTo(tx-34,base);tower.moveTo(tx,top);tower.lineTo(tx+34,base);
-            tower.moveTo(tx-23,base*0.72f);tower.lineTo(tx+23,base*0.72f);tower.moveTo(tx-17,base*0.82f);tower.lineTo(tx+17,base*0.82f);
-            tower.moveTo(tx-11,base*0.91f);tower.lineTo(tx+11,base*0.91f);
-            for(int k=0;k<5;k++){float yy=top+25+k*28;tower.moveTo(tx-24+k*3,yy);tower.lineTo(tx+24-k*3,yy);}
-            canvas.drawPath(tower,p);
-            p.setStyle(Paint.Style.FILL);p.setColor(0xff58dfff);canvas.drawCircle(tx,top,4,p);
+    private class LoginArtwork extends View{
+        private final Paint p=new Paint(3);LoginArtwork(Context c){super(c);}
+        @Override protected void onDraw(Canvas canvas){super.onDraw(canvas);float w=getWidth(),h=getHeight();
+            p.setShader(new android.graphics.LinearGradient(0,0,w,h,0xfff9fcff,0xff8fc9ff,android.graphics.Shader.TileMode.CLAMP));canvas.drawRect(0,0,w,h,p);p.setShader(null);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3);p.setColor(0xff1689ed);Path wave=new Path();wave.moveTo(-20,h*.12f);wave.cubicTo(w*.28f,h*.04f,w*.58f,h*.18f,w+20,h*.02f);canvas.drawPath(wave,p);
+            p.setStrokeWidth(2);p.setColor(0x55368eea);for(int i=0;i<3;i++)canvas.drawCircle(w*.78f,h*.68f,50+i*34,p);
+            p.setStyle(Paint.Style.FILL);float base=h*.93f;p.setColor(0xff397fc5);for(int i=0;i<15;i++){float bw=w/15f,bx=i*bw,bh=(i%5+2)*h*.012f;canvas.drawRect(bx,base-bh,bx+bw-2,base,p);}
+            p.setColor(0xff1256a3);float tx=w*.14f,top=h*.79f;p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.4f);Path tower=new Path();tower.moveTo(tx,top);tower.lineTo(tx-25,base);tower.moveTo(tx,top);tower.lineTo(tx+25,base);tower.moveTo(tx-16,base*.9f);tower.lineTo(tx+16,base*.9f);tower.moveTo(tx-11,base*.95f);tower.lineTo(tx+11,base*.95f);canvas.drawPath(tower,p);p.setStyle(Paint.Style.FILL);
         }
     }
     @Override public void onBackPressed(){showDashboard();}
