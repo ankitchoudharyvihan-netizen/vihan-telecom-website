@@ -30,7 +30,8 @@ public class MainActivity extends Activity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private SharedPreferences prefs;
     private String accessToken = "", userName = "VIHAN User", userRole = "employee";
-    private JSONArray sites = new JSONArray();\n    private boolean sitesLoaded = false;
+    private JSONArray sites = new JSONArray();
+    private boolean sitesLoaded = false;
     private LinearLayout root, body;
     private int navy = Color.rgb(5,22,52), blue = Color.rgb(0,105,220), cyan = Color.rgb(0,190,240);
 
