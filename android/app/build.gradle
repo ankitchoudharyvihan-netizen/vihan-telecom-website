@@ -2,6 +2,19 @@ plugins {
     id 'com.android.application'
 }
 
+// Decode the exact user-approved VIHAN logo into the Android launcher resource.
+tasks.register('generateLauncherIcon') {
+    doLast {
+        def encoded = file('src/main/assets/vihan_launcher_icon.b64')
+        def output = file('src/main/res/mipmap-xxxhdpi/ic_launcher.jpg')
+        output.parentFile.mkdirs()
+        output.bytes = java.util.Base64.decoder.decode(encoded.text.trim())
+    }
+}
+tasks.named('preBuild').configure {
+    dependsOn 'generateLauncherIcon'
+}
+
 android {
     namespace 'com.vihan.telecom'
     compileSdk 35
