@@ -192,19 +192,64 @@ public class MainActivity extends Activity {
     private void styleField(EditText e){e.setTextSize(15);e.setPadding(14,8,14,8);e.setBackground(bg(0xfff2f6fc,14));}
     private Button button(String label){Button b=new Button(this);b.setText(label);b.setTextColor(Color.WHITE);b.setTextSize(14);b.setTypeface(null,Typeface.BOLD);b.setAllCaps(false);b.setBackground(gradient(blue,navy,14));return b;}
     private void showDashboard(){
-        base("Telecom Management");
-        TextView hello=text("Hello, "+userName,22,Color.WHITE,true); hello.setPadding(18,18,18,4);
-        LinearLayout welcome=column();welcome.setPadding(18,16,18,18);welcome.setBackground(gradient(Color.rgb(4,40,88),Color.rgb(0,105,190),18));
-        welcome.addView(hello);welcome.addView(text("Your Connectivity. Our Responsibility.",12,0xffc8eaff,false));
-        TextView tower=text("📡     NETWORK OPERATIONS     •     VIHAN+",13,0xff83e7ff,true);tower.setPadding(18,18,0,0);welcome.addView(tower);
+        root=column();root.setBackgroundColor(0xffeef4fc);setContentView(root);
+        LinearLayout top=row();top.setPadding(16,12,16,12);top.setBackground(gradient(0xff061b4b,0xff073b83,0));
+        TextView menu=text("☰",27,Color.WHITE,true);top.addView(menu,new LinearLayout.LayoutParams(42,48));menu.setGravity(Gravity.CENTER);
+        menu.setOnClickListener(v->showDrawer());
+        top.addView(logo(46),new LinearLayout.LayoutParams(46,46));
+        LinearLayout brand=column();brand.setPadding(10,0,0,0);brand.addView(text("VIHAN",20,Color.WHITE,true));brand.addView(text("Telecom Services",11,0xffd9eaff,false));
+        top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        TextView bell=text("♟",22,Color.WHITE,true);bell.setPadding(8,0,8,0);top.addView(bell);
+        root.addView(top);
+
+        body=column();body.setPadding(14,14,14,8);
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(body);
+        root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+
+        LinearLayout welcome=row();welcome.setPadding(15,14,14,14);welcome.setBackground(bg(0xfff9fbff,20));welcome.setElevation(3);
+        TextView avatar=text("●",32,0xff164c9b,true);avatar.setGravity(Gravity.CENTER);welcome.addView(avatar,new LinearLayout.LayoutParams(52,52));
+        LinearLayout who=column();who.setPadding(10,0,0,0);who.addView(text("Welcome Back,",13,navy,true));who.addView(text(userName,19,navy,true));
+        welcome.addView(who,new LinearLayout.LayoutParams(0,-2,1));
+        TextView online=text("● Online",12,0xff087c44,true);online.setBackground(bg(0xffc7f8d9,24));online.setPadding(12,9,12,9);welcome.addView(online);
         body.addView(welcome);
-        TextView section=text("OVERVIEW",12,0xff65758c,true);section.setPadding(2,20,0,10);body.addView(section);
-        LinearLayout metrics=row();metrics.addView(metric("Sites",String.valueOf(sites.length()),0xff0879dc),new LinearLayout.LayoutParams(0,92,1));metrics.addView(metric("Role",userRole.toUpperCase(),0xff078c78),new LinearLayout.LayoutParams(0,92,1));body.addView(metrics);
-        TextView modules=text("BUSINESS MODULES",13,navy,true);modules.setPadding(2,22,0,10);body.addView(modules);
-        String[][] items={{"📡","Sites & Projects"},{"🧾","PO & Invoices"},{"👥","Employees"},{"📍","GPS Attendance"},{"🚗","Vehicle KM"},{"📦","Warehouse Inventory"},{"📊","Expenses & Profit"},{"⚡","EB / Meter Tracking"},{"📈","Reports & Backup"},{"⚙","Settings"}};
-        for(int i=0;i<items.length;i+=2){LinearLayout r=row();r.addView(tile(items[i][0],items[i][1]),new LinearLayout.LayoutParams(0,105,1));if(i+1<items.length)r.addView(tile(items[i+1][0],items[i+1][1]),new LinearLayout.LayoutParams(0,105,1));body.addView(r);}
-        TextView logout=text("Sign out",14,0xffc34242,true);logout.setGravity(Gravity.CENTER);logout.setPadding(0,22,0,14);logout.setOnClickListener(v->{prefs.edit().clear().apply();accessToken="";showLogin();});body.addView(logout);
-        if (!sitesLoaded) io.execute(()->{try{JSONArray data=requestArray("GET","/rest/v1/sites?select=id&limit=1000",null,accessToken);sites=data;sitesLoaded=true;runOnUiThread(()->showDashboard());}catch(Exception ignored){sitesLoaded=true;}});
+
+        LinearLayout row1=row();row1.setPadding(0,14,0,0);
+        row1.addView(statCard("♙","Total Sites",String.valueOf(sites.length()),0xffd7efff,0xff1264bd),new LinearLayout.LayoutParams(0,90,1));
+        row1.addView(statCard("✓","Completed","—",0xffd0f7e9,0xff07975f),new LinearLayout.LayoutParams(0,90,1));
+        body.addView(row1);
+        LinearLayout row2=row();row2.setPadding(0,9,0,0);
+        row2.addView(statCard("◷","Pending","—",0xffffedcf,0xffd47a00),new LinearLayout.LayoutParams(0,90,1));
+        row2.addView(statCard("▤","Invoices","—",0xffe9dcff,0xff7544c5),new LinearLayout.LayoutParams(0,90,1));
+        body.addView(row2);
+
+        LinearLayout chart=column();chart.setPadding(14,13,14,14);chart.setBackground(bg(Color.WHITE,16));chart.setElevation(2);
+        TextView chartTitle=text("Project Overview",16,navy,true);chart.addView(chartTitle);
+        LinearLayout bars=row();bars.setGravity(Gravity.BOTTOM);bars.setPadding(2,14,2,0);
+        int[] heights={36,52,70,56,64,82};String[] months={"Jul","Aug","Sep","Oct","Nov","Dec"};
+        for(int i=0;i<heights.length;i++){LinearLayout item=column();item.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);View bar=new View(this);bar.setBackground(gradient(0xff1685ff,0xff0751c8,8));item.addView(bar,new LinearLayout.LayoutParams(22,heights[i]));TextView m=text(months[i],10,0xff63758f,false);m.setPadding(0,5,0,0);item.addView(m);bars.addView(item,new LinearLayout.LayoutParams(0,-2,1));}
+        chart.addView(bars);body.addView(chart,new LinearLayout.LayoutParams(-1,-2));
+        TextView label=text("QUICK ACCESS",12,0xff687c97,true);label.setPadding(3,18,0,8);body.addView(label);
+        String[][] items={{"Sites","⌖"},{"Work","⚒"},{"PO & Invoices","▤"},{"Employees","♟"}};
+        LinearLayout quick=row();for(String[] item:items){TextView q=text(item[1]+"\n"+item[0],12,navy,true);q.setGravity(Gravity.CENTER);q.setBackground(bg(Color.WHITE,14));q.setPadding(4,12,4,12);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,72,1);p.setMargins(3,0,3,0);quick.addView(q,p);q.setOnClickListener(v->{if(item[0].equals("Sites"))openModule("Sites & Projects");else openModule(item[0]);});}body.addView(quick);
+
+        LinearLayout bottom=row();bottom.setBackground(gradient(0xff061b4b,0xff062d6b,0));String[] tabs={"⌂\nHome","⌖\nSites","⚒\nWork","▥\nReports","●\nProfile"};
+        for(int i=0;i<tabs.length;i++){final int n=i;TextView t=text(tabs[i],11,Color.WHITE,true);t.setGravity(Gravity.CENTER);t.setPadding(2,9,2,9);bottom.addView(t,new LinearLayout.LayoutParams(0,58,1));t.setOnClickListener(v->{if(n==1)openModule("Sites & Projects");else if(n==0)showDashboard();else openModule(new String[]{"Home","Sites","Work","Reports","Profile"}[n]);});}
+        root.addView(bottom);
+        if(!sitesLoaded)io.execute(()->{try{JSONArray data=requestArray("GET","/rest/v1/sites?select=id&limit=1000",null,accessToken);sites=data;sitesLoaded=true;runOnUiThread(()->{if(!isFinishing())showDashboard();});}catch(Exception ignored){sitesLoaded=true;}});
+    }
+    private View statCard(String symbol,String label,String value,int bgColor,int accent){
+        LinearLayout c=column();c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(12,9,8,9);c.setBackground(bg(bgColor,16));
+        TextView icon=text(symbol,23,accent,true);c.addView(icon);c.addView(text(label,11,navy,true));c.addView(text(value,19,navy,true));return c;
+    }
+    private void showDrawer(){
+        final android.app.Dialog dialog=new android.app.Dialog(this);
+        LinearLayout panel=column();panel.setPadding(18,24,18,18);panel.setBackground(gradient(0xff061b4b,0xff073d88,0));
+        LinearLayout head=row();head.addView(logo(52),new LinearLayout.LayoutParams(52,52));LinearLayout b=column();b.setPadding(10,0,0,0);b.addView(text("VIHAN",21,Color.WHITE,true));b.addView(text("Telecom Services",11,0xffd5eaff,false));head.addView(b);panel.addView(head);
+        TextView role=text("♛  "+userRole.toUpperCase(),13,0xffffd45c,true);role.setGravity(Gravity.CENTER);role.setPadding(0,20,0,16);panel.addView(role);
+        String[] names={"Dashboard","Sites & Projects","PO & Invoices","Employees","GPS Attendance","Vehicle KM","Warehouse Inventory","Expenses & Profit","Reports","Settings","Logout"};
+        String[] icons={"⌂","♧","▤","♟","⌖","▣","▦","₹","▥","⚙","⇥"};
+        for(int i=0;i<names.length;i++){final String name=names[i];TextView item=text(icons[i]+"    "+name,15,Color.WHITE,true);item.setPadding(14,12,8,12);if(i==0)item.setBackground(bg(0xff0877ed,12));panel.addView(item);item.setOnClickListener(v->{dialog.dismiss();if(name.equals("Logout")){prefs.edit().clear().apply();accessToken="";showLogin();}else if(name.equals("Dashboard"))showDashboard();else openModule(name);});}
+        dialog.setContentView(panel);android.view.Window w=dialog.getWindow();if(w!=null){w.setBackgroundDrawableResource(android.R.color.transparent);w.setLayout((int)(getResources().getDisplayMetrics().widthPixels*.78),-1);w.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);}dialog.show();if(dialog.getWindow()!=null)dialog.getWindow().setLayout((int)(getResources().getDisplayMetrics().widthPixels*.78),-1);
     }
     private View metric(String label,String value,int color){LinearLayout c=column();c.setPadding(14,12,10,10);c.setBackground(bg(Color.WHITE,16));TextView a=text(label,12,0xff6e7d92,false),b=text(value,22,color,true);c.addView(a);c.addView(b);return c;}
     private View tile(String icon,String label){LinearLayout c=column();c.setGravity(Gravity.CENTER);c.setPadding(8,10,8,10);c.setBackground(bg(Color.WHITE,17));TextView i=text(icon,27,blue,true);i.setGravity(Gravity.CENTER);c.addView(i);TextView t=text(label,13,navy,true);t.setGravity(Gravity.CENTER);t.setPadding(0,7,0,0);c.addView(t);c.setOnClickListener(v->openModule(label));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-1,1);p.setMargins(0,0,10,10);c.setElevation(3);return c;}
@@ -220,9 +265,25 @@ public class MainActivity extends Activity {
         Button back=button("BACK TO DASHBOARD");LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,50);p.topMargin=18;body.addView(back,p);back.setOnClickListener(v->showDashboard());
     }
     private void loadSitesScreen(){
-        TextView loading=text("Loading sites from cloud…",14,0xff62758d,false);body.addView(loading);
-        io.execute(()->{try{JSONArray data=requestArray("GET","/rest/v1/sites?select=code,name,client,status,allocation_date,completion_date&order=created_at.desc&limit=200",null,accessToken);runOnUiThread(()->{body.removeView(loading);if(data.length()==0){body.addView(text("No sites found.",14,0xff65758c,false));return;}for(int i=0;i<data.length();i++){JSONObject s=data.optJSONObject(i);LinearLayout c=column();c.setPadding(14,12,14,12);c.setBackground(bg(Color.WHITE,14));String title=s.optString("code")+"  •  "+s.optString("name");c.addView(text(title,15,navy,true));c.addView(text(s.optString("client")+"  |  "+s.optString("status","Pending"),12,0xff6a7b91,false));body.addView(c);LinearLayout.LayoutParams p=(LinearLayout.LayoutParams)c.getLayoutParams();p.bottomMargin=9;c.setLayoutParams(p);}});}catch(Exception ex){runOnUiThread(()->loading.setText("Cloud data load failed: "+message(ex)));}});
-        Button back=button("BACK TO DASHBOARD");LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,50);p.topMargin=15;body.addView(back,p);back.setOnClickListener(v->showDashboard());
+        LinearLayout filter=row();filter.setPadding(0,6,0,12);
+        String[] filters={"All","Completed","Pending","In Progress"};
+        for(String f:filters){TextView t=text(f,11,navy,true);t.setGravity(Gravity.CENTER);t.setBackground(bg(0xffdce9fb,20));t.setPadding(10,10,10,10);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(2,0,2,0);filter.addView(t,p);t.setOnClickListener(v->{for(int i=0;i<filter.getChildCount();i++)filter.getChildAt(i).setBackground(bg(0xffdce9fb,20));t.setBackground(bg(0xff1675ed,20));t.setTextColor(Color.WHITE);});}filter.getChildAt(0).setBackground(bg(0xff1675ed,20));((TextView)filter.getChildAt(0)).setTextColor(Color.WHITE);body.addView(filter);
+        EditText search=new EditText(this);search.setSingleLine(true);search.setHint("Search site ID, name or location");search.setTextSize(13);search.setPadding(12,6,12,6);search.setBackground(bg(Color.WHITE,12));body.addView(search,new LinearLayout.LayoutParams(-1,46));
+        TextView loading=text("Loading sites from cloud…",14,0xff62758d,false);loading.setPadding(2,14,0,0);body.addView(loading);
+        io.execute(()->{try{
+            JSONArray data=requestArray("GET","/rest/v1/sites?select=code,name,client,status,allocation_date,completion_date&order=created_at.desc&limit=200",null,accessToken);
+            runOnUiThread(()->{body.removeView(loading);if(data.length()==0){body.addView(text("No sites found.",14,0xff65758c,false));return;}
+                LinearLayout list=column();body.addView(list);
+                Runnable render=()->{list.removeAllViews();String q=search.getText().toString().toLowerCase();for(int i=0;i<data.length();i++){JSONObject site=data.optJSONObject(i);String code=site.optString("code"),name=site.optString("name"),status=site.optString("status","Pending");String hay=(code+" "+name+" "+site.optString("client")+" "+status).toLowerCase();if(!hay.contains(q))continue;
+                    LinearLayout card=row();card.setPadding(10,10,10,10);card.setBackground(bg(Color.WHITE,14));card.setElevation(2);
+                    TextView tower=text("♜",26,0xff176fd0,true);tower.setGravity(Gravity.CENTER);tower.setBackground(bg(0xffdceeff,10));card.addView(tower,new LinearLayout.LayoutParams(54,58));
+                    LinearLayout info=column();info.setPadding(10,0,0,0);info.addView(text("Site ID : "+code,13,navy,true));info.addView(text(name,12,0xff263c5d,true));info.addView(text(site.optString("client"),10,0xff718096,false));card.addView(info,new LinearLayout.LayoutParams(0,-2,1));
+                    TextView badge=text(status,10,Color.WHITE,true);badge.setGravity(Gravity.CENTER);badge.setPadding(8,7,8,7);badge.setBackground(bg(status.toLowerCase().contains("complete")?0xff16a765:status.toLowerCase().contains("progress")?0xff1683ed:0xffe78b16,18));card.addView(badge);
+                    LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=9;list.addView(card,cp);
+                }};
+                render.run();search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){}public void onTextChanged(CharSequence s,int st,int before,int count){render.run();}public void afterTextChanged(android.text.Editable e){}});
+            });
+        }catch(Exception ex){runOnUiThread(()->loading.setText("Cloud data load failed: "+message(ex)));}});
     }
     private JSONObject request(String method,String path,String payload,String token)throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(SB_URL+path).openConnection();c.setRequestMethod(method);c.setConnectTimeout(15000);c.setReadTimeout(20000);c.setRequestProperty("apikey",SB_KEY);c.setRequestProperty("Authorization","Bearer "+(token==null?SB_KEY:token));c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("Accept","application/json");
