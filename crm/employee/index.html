@@ -65,6 +65,53 @@ input:focus,select:focus,textarea:focus{border-color:#477da5;box-shadow:0 0 0 3p
 .foot{font-weight:700;letter-spacing:.7px;text-transform:uppercase;font-size:9px;color:#8794a4}
 @media(min-width:600px){main{padding-top:22px}.panel{padding:19px}.tabs{top:12px}}
 
+
+/* VIHAN Command Center — final visual system */
+:root{--gold:#c6a35b;--navy:#081b31;--blue:#174f78;--line:#e3eaf1}
+body{background:#f1f4f8}
+header{min-height:184px;padding:25px 20px 30px}
+header .brand{font-size:10px;letter-spacing:2.4px}
+header h1{font-size:25px;letter-spacing:-.65px}
+header .sub{font-size:12px;opacity:.92}
+main{max-width:900px;padding:20px 16px 52px}
+#loginPanel{max-width:480px;margin:30px auto;padding:25px;border-radius:20px;box-shadow:0 18px 45px #0a274015}
+#loginPanel h2{font-size:21px;margin-bottom:8px}
+#loginPanel .muted{line-height:1.65}
+#loginForm{margin-top:16px}
+#loginForm .btn{margin-top:18px}
+#appPanel>.panel:first-child{padding:19px;background:linear-gradient(145deg,#fff,#fbfcfe)}
+#appPanel>.panel:first-child>.section-title:first-child{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#7c8b9a;margin-bottom:13px}
+.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.dash-card{min-height:105px;padding:15px 16px;border-radius:16px;background:linear-gradient(150deg,#fff 0%,#f9fbfd 100%)}
+.dash-card strong{font-size:29px;color:#102f4b}
+.dash-card small{font-size:10px;letter-spacing:.65px}
+.dash-card .dash-icon{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#edf3f8}
+#clientPendingList{margin-top:9px}
+.client-pending{padding:14px;border-radius:14px}
+.client-pending-top strong{font-size:14px;color:#203b55}
+.tabs{top:6px;margin-bottom:16px}
+.panel h2{display:flex;align-items:center;gap:8px}
+.site,.record{padding:15px;border-radius:15px}
+.siteTop{align-items:flex-start}
+.site strong,.record strong{font-size:14px}
+.btn{min-height:44px}
+.btn.small{min-height:36px}
+input,select,textarea{min-height:44px}
+textarea{min-height:96px}
+.foot{padding:22px 10px;letter-spacing:1px}
+@media(min-width:640px){
+ .dashboard-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #appPanel>.panel:first-child{padding:23px}
+ .dash-card{min-height:116px}
+ .tabs{top:10px}
+}
+@media(max-width:380px){
+ header h1{font-size:22px}
+ main{padding-left:11px;padding-right:11px}
+ .dash-card{padding:12px}
+ .dash-card strong{font-size:25px}
+}
+
 </style></head><body>
 <header><div class="brand">VIHAN TELECOM SERVICES</div><div class="headrow"><div><h1>Telecom Command Center</h1><div class="sub" id="welcome">Employee Operations Workspace</div></div><button id="installBtn" class="btn small secondary hidden" type="button">Install App</button></div></header>
 <main>
