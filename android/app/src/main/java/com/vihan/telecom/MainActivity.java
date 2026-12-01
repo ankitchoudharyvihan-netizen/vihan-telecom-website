@@ -51,14 +51,16 @@ public class MainActivity extends Activity {
     }
 
     private void showSplash(){
-        LinearLayout screen=column();screen.setGravity(Gravity.CENTER);screen.setPadding(24,24,24,24);
-        screen.setBackground(gradient(0xfff5fbff,0xffb9dcff,0));setContentView(screen);
-        ImageView mark=logo(154);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(154,154);lp.bottomMargin=14;screen.addView(mark,lp);
-        TextView brand=text("VIHAN+",38,0xff071d58,true);brand.setGravity(Gravity.CENTER);screen.addView(brand);
-        TextView sub=text("Telecom Services",21,0xff071d58,true);sub.setGravity(Gravity.CENTER);screen.addView(sub);
-        TextView slogan=text("Your Connectivity.\nOur Responsibility.",17,0xff071d58,true);slogan.setGravity(Gravity.CENTER);slogan.setPadding(0,22,0,24);screen.addView(slogan);
-        ProgressBar progress=new ProgressBar(this);screen.addView(progress,new LinearLayout.LayoutParams(38,38));
-        TextView loading=text("Loading…",13,0xff071d58,true);loading.setPadding(0,8,0,0);screen.addView(loading);
+        FrameLayout frame=new FrameLayout(this);
+        frame.addView(new SplashArtwork(this),new FrameLayout.LayoutParams(-1,-1));
+        LinearLayout content=column();content.setGravity(Gravity.CENTER);content.setPadding(28,24,28,28);
+        ImageView mark=logo(142);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(142,142);lp.bottomMargin=16;content.addView(mark,lp);
+        TextView brand=text("VIHAN+",38,Color.WHITE,true);brand.setGravity(Gravity.CENTER);content.addView(brand);
+        TextView sub=text("TELECOM SERVICES",13,0xffbfe9ff,true);sub.setGravity(Gravity.CENTER);sub.setPadding(0,5,0,0);content.addView(sub);
+        TextView slogan=text("Your Connectivity.\\nOur Responsibility.",16,0xffe5f4ff,true);slogan.setGravity(Gravity.CENTER);slogan.setPadding(0,20,0,24);content.addView(slogan);
+        ProgressBar progress=new ProgressBar(this);content.addView(progress,new LinearLayout.LayoutParams(34,34));
+        TextView loading=text("Loading…",12,0xffd5eaff,true);loading.setPadding(0,8,0,0);content.addView(loading);
+        frame.addView(content,new FrameLayout.LayoutParams(-1,-1));setContentView(frame);
         new android.os.Handler().postDelayed(()->{if(!isFinishing()){if(!accessToken.isEmpty())showDashboard();else showLogin();}},1400);
     }
     private GradientDrawable bg(int color, int radius) {
@@ -229,6 +231,27 @@ public class MainActivity extends Activity {
     private String read(InputStream in)throws Exception{if(in==null)return "";ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))>0)out.write(b,0,n);return out.toString("UTF-8");}
     private String parseError(String s){try{JSONObject j=new JSONObject(s);return j.optString("msg",j.optString("message",j.optString("error_description",s)));}catch(Exception e){return s;}}
     private String message(Exception e){return e.getMessage()==null?"Unexpected error":e.getMessage();}
+    private class SplashArtwork extends View{
+        private final Paint p=new Paint(3);
+        SplashArtwork(Context c){super(c);}
+        @Override protected void onDraw(Canvas canvas){
+            super.onDraw(canvas);float w=getWidth(),h=getHeight();
+            p.setShader(new android.graphics.LinearGradient(0,0,w,h,0xff020d29,0xff07529a,android.graphics.Shader.TileMode.CLAMP));canvas.drawRect(0,0,w,h,p);p.setShader(null);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);p.setColor(0x553bd6ff);
+            for(int i=0;i<4;i++)canvas.drawCircle(w*.78f,h*.34f,48+i*38,p);
+            p.setStyle(Paint.Style.FILL);p.setColor(0xff061a3d);
+            float ground=h*.91f;
+            for(int i=0;i<18;i++){float bw=w/18f,bx=i*bw,bh=(i%6+2)*h*.022f;canvas.drawRect(bx,ground-bh,bx+bw-2,ground,p);}
+            p.setColor(0xff0a2e61);canvas.drawRect(0,ground,w,h,p);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3);p.setColor(0xff45caff);
+            float tx=w*.17f,top=h*.59f;
+            Path tower=new Path();tower.moveTo(tx,top);tower.lineTo(tx-48,ground);tower.moveTo(tx,top);tower.lineTo(tx+48,ground);
+            tower.moveTo(tx-31,ground*.88f);tower.lineTo(tx+31,ground*.88f);tower.moveTo(tx-22,ground*.94f);tower.lineTo(tx+22,ground*.94f);
+            tower.moveTo(tx-14,top+h*.08f);tower.lineTo(tx+14,top+h*.08f);canvas.drawPath(tower,p);
+            p.setStrokeWidth(1.5f);canvas.drawLine(tx,top-28,tx,top+10,p);
+            p.setStyle(Paint.Style.FILL);p.setColor(0x8845caff);canvas.drawCircle(tx,top-28,4,p);
+        }
+    }
     private class LoginArtwork extends View{
         private final Paint p=new Paint(3);LoginArtwork(Context c){super(c);}
         @Override protected void onDraw(Canvas canvas){super.onDraw(canvas);float w=getWidth(),h=getHeight();
