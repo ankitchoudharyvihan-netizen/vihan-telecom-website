@@ -1,5 +1,6 @@
 package com.vihan.telecom;
 
+import android.app.Activity;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.net.Uri;
@@ -9,9 +10,8 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import androidx.appcompat.app.AppCompatActivity;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Activity {
     private WebView webView;
     private static final String ERP_URL = "https://vihansoft.in/crm/index.html";
 
@@ -24,7 +24,6 @@ public class MainActivity extends AppCompatActivity {
 
         webView = new WebView(this);
         setContentView(webView);
-
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setDatabaseEnabled(true);
@@ -45,13 +44,10 @@ public class MainActivity extends AppCompatActivity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String host = uri.getHost();
-                if (host != null && (host.equals("vihansoft.in") || host.endsWith(".vihansoft.in"))) {
-                    return false;
-                }
+                if (host != null && (host.equals("vihansoft.in") || host.endsWith(".vihansoft.in"))) return false;
                 if ("https".equals(uri.getScheme()) || "http".equals(uri.getScheme())
                         || "tel".equals(uri.getScheme()) || "mailto".equals(uri.getScheme())) {
-                    try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
-                    catch (Exception ignored) { }
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) { }
                     return true;
                 }
                 return true;
