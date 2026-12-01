@@ -147,10 +147,10 @@ public class MainActivity extends Activity {
 
         LinearLayout row1=row();row1.setPadding(0,14,0,0);
         row1.addView(statCard("♙","Total Sites",String.valueOf(sites.length()),0xffd7efff,0xff1264bd),new LinearLayout.LayoutParams(0,90,1));
-        row1.addView(statCard("✓","Completed","—",0xffd0f7e9,0xff07975f),new LinearLayout.LayoutParams(0,90,1));
+        row1.addView(statCard("✓","Completed",String.valueOf(countSites("complete")),0xffd0f7e9,0xff07975f),new LinearLayout.LayoutParams(0,90,1));
         body.addView(row1);
         LinearLayout row2=row();row2.setPadding(0,9,0,0);
-        row2.addView(statCard("◷","Pending","—",0xffffedcf,0xffd47a00),new LinearLayout.LayoutParams(0,90,1));
+        row2.addView(statCard("◷","Pending",String.valueOf(countSites("pending")),0xffffedcf,0xffd47a00),new LinearLayout.LayoutParams(0,90,1));
         row2.addView(statCard("▤","Invoices","—",0xffe9dcff,0xff7544c5),new LinearLayout.LayoutParams(0,90,1));
         body.addView(row2);
 
@@ -169,6 +169,7 @@ public class MainActivity extends Activity {
         root.addView(bottom);
         if(!sitesLoaded)io.execute(()->{try{JSONArray data=requestArray("GET","/rest/v1/sites?select=id&limit=1000",null,accessToken);sites=data;sitesLoaded=true;runOnUiThread(()->{if(!isFinishing())showDashboard();});}catch(Exception ignored){sitesLoaded=true;}});
     }
+    private int countSites(String statusPart){int count=0;for(int i=0;i<sites.length();i++){JSONObject site=sites.optJSONObject(i);if(site!=null&&site.optString("status","").toLowerCase().contains(statusPart))count++;}return count;}
     private View statCard(String symbol,String label,String value,int bgColor,int accent){
         LinearLayout c=column();c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(12,9,8,9);c.setBackground(bg(bgColor,16));
         TextView icon=text(symbol,23,accent,true);c.addView(icon);c.addView(text(label,11,navy,true));c.addView(text(value,19,navy,true));return c;
