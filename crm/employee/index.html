@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1932"><meta name="description" content="Vihan Telecom Services employee mobile app">
-<link rel="manifest" href="./manifest.json"><title>Vihan Employee App</title>
+<link rel="manifest" href="./manifest.json"><title>VIHAN TELECOM SERVICES | Employee Command Center</title>
 <style>
 :root{--navy:#0b1932;--blue:#1768c4;--gold:#d8b25f;--bg:#f3f6fb;--ink:#20304a;--muted:#718096;--line:#e4eaf2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}button,input,select,textarea{font:inherit}.hidden{display:none!important}
@@ -12,17 +12,30 @@ label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,selec
 .btn{border:0;border-radius:10px;padding:13px 15px;font-weight:700;background:var(--blue);color:white;width:100%;margin-top:12px}.btn.secondary{background:#eaf1fb;color:#164b89}.btn.gold{background:#b68a32}.btn.small{width:auto;margin:0;padding:9px 12px;font-size:12px}.btn:disabled{opacity:.55}
 .error{color:#b42318;font-size:13px;margin-top:9px}.ok{color:#18734b;font-size:13px;margin-top:9px}.site,.record{border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:9px}.siteTop{display:flex;justify-content:space-between;gap:10px}.site strong{font-size:14px}.site p,.record p{margin:6px 0 0;font-size:12px;color:var(--muted)}.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#edf3fb;color:#244d7d;white-space:nowrap;height:max-content}.pill.done{background:#e6f6ee;color:#18734b}.pill.progress{background:#fff3d9;color:#93610c}
 .toolbar{display:flex;gap:8px;align-items:center}.toolbar h2{margin:0;flex:1}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid .btn{margin-top:0}.foot{text-align:center;color:#8995a7;font-size:11px;padding:16px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}.tab{border:1px solid var(--line);border-radius:10px;background:white;color:#244d7d;padding:10px 4px;font-size:12px;font-weight:700}.tab.active{background:#123d77;color:white;border-color:#123d77}.section{display:none}.section.active{display:block}
+
+/* Telecom Command Center mobile refinement */
+:root{--navy:#091d35;--blue:#1c5d98;--gold:#d6b66f;--bg:#f2f5f9;--ink:#172b45}
+header{background:radial-gradient(circle at 90% 5%,#28547c 0,transparent 34%),linear-gradient(125deg,#07172d,#123b60);padding:20px 18px 25px;border-radius:0 0 23px 23px}
+.brand{font-size:11px;letter-spacing:2.2px;color:#e3c77e}h1{font-size:22px}.sub{color:#c6d7e7}
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:13px}
+.dash-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;box-shadow:0 4px 14px #10213d08}
+.dash-card small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.dash-card strong{display:block;font-size:24px;color:#12385d;margin-top:7px}.dash-card .dash-icon{font-size:17px;color:#28669e}
+.client-pending{border:1px solid var(--line);border-radius:11px;padding:11px;margin-top:8px;background:#fff}.client-pending-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.client-pending strong{font-size:13px}.client-pending small{color:var(--muted);font-size:11px}
+.section-title{font-size:15px;font-weight:800;margin:0 0 10px;color:#183653}.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.tab{font-size:11px;padding:10px 3px}
+@media(min-width:600px){.dashboard-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 </style></head><body>
-<header><div class="brand">VIHAN TELECOM SERVICES</div><div class="headrow"><div><h1>Employee App</h1><div class="sub" id="welcome">Secure employee workspace</div></div><button id="installBtn" class="btn small secondary hidden" type="button">Install App</button></div></header>
+<header><div class="brand">VIHAN TELECOM SERVICES</div><div class="headrow"><div><h1>Telecom Command Center</h1><div class="sub" id="welcome">Employee Operations Workspace</div></div><button id="installBtn" class="btn small secondary hidden" type="button">Install App</button></div></header>
 <main>
 <section id="loginPanel" class="panel"><h2>Employee Login</h2><div class="muted">Sign in using the employee account created by your administrator.</div>
 <form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required placeholder="Employee email"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"><button class="btn" id="loginBtn">Login Securely</button></form><div id="loginError" class="error"></div></section>
 <section id="appPanel" class="hidden">
+<div class="panel"><div class="section-title">My Operations Overview</div><div class="dashboard-grid"><div class="dash-card"><span class="dash-icon">⌂</span><strong id="dashTotal">0</strong><small>Assigned Sites</small></div><div class="dash-card"><span class="dash-icon">◷</span><strong id="dashPending">0</strong><small>Pending Sites</small></div><div class="dash-card"><span class="dash-icon">✓</span><strong id="dashCompleted">0</strong><small>Completed Sites</small></div><div class="dash-card"><span class="dash-icon">↗</span><strong id="dashProgress">0%</strong><small>Site Completion</small></div></div><div class="section-title">Client-wise Pending Sites</div><div id="clientPendingList" class="muted">Loading client summary…</div></div>
 <div class="panel"><div class="headrow"><div><h2 id="employeeName">Welcome</h2><div class="muted">Employee workspace</div></div><button id="logoutBtn" class="btn small secondary">Logout</button></div></div>
 <div class="tabs"><button class="tab active" data-tab="reports">Daily Report</button><button class="tab" data-tab="sites">My Sites</button><button class="tab" data-tab="pending">Pending Sites</button><button class="tab" data-tab="materials">Material Need</button><button class="tab" data-tab="expenses">Site Expense</button></div>
 
 <section id="reports" class="section active">
-<div class="panel"><h2>Daily Work Report</h2><form id="reportForm"><label for="reportSite">Site</label><select id="reportSite" required><option value="">Select site</option></select><label for="workDate">Work Date</label><input id="workDate" type="date" required><label for="workDescription">Work Details</label><textarea id="workDescription" required maxlength="3000" placeholder="Describe today's work completed, pending work and issues…"></textarea><label for="workPhoto">Work Photo (optional)</label><input id="workPhoto" type="file" accept="image/*" capture="environment"><div class="muted">Photo is uploaded to the private company storage bucket.</div><button class="btn" id="reportSubmit">Submit Daily Report</button></form><div id="reportMsg" class="muted"></div></div>
+<div class="panel"><h2>Daily Work Report</h2><form id="reportForm"><label for="reportSite">Site</label><select id="reportSite" required><option value="">Select site</option></select><label for="workDate">Work Date</label><input id="workDate" type="date" required><label for="workDescription">Work Details</label><textarea id="workDescription" required maxlength="3000" placeholder="Describe today's work completed, pending work and issues…"></textarea><div class="muted">Enter completed work, remaining work, percentage completed and next action in Work Details. No photo upload is required.</div><button class="btn" id="reportSubmit">Submit Daily Report</button></form><div id="reportMsg" class="muted"></div></div>
 <div class="panel"><div class="toolbar"><h2>My Recent Reports</h2><button id="reportRefresh" class="btn small secondary">Refresh</button></div><div id="reportsList" class="muted">Loading…</div></div>
 </section>
 <section id="sites" class="section"><div class="panel"><div class="toolbar"><h2>Sites</h2><button id="sitesRefresh" class="btn small secondary">Refresh</button></div><div class="muted" style="margin-top:7px">Sites available to your employee account.</div><div id="sitesList">Loading…</div><div id="sitesError" class="error"></div></div>
@@ -59,13 +72,20 @@ async function loadSites(){
  $('sitesList').innerHTML='<p class="muted">Loading sites…</p>';msg('sitesError','');
  const {data,error}=await sb.from('sites').select('id,client,name,code,address,status,allocation_date,completion_date').order('created_at',{ascending:false});
  if(error){$('sitesList').innerHTML='';msg('sitesError',error.message+' — Ask admin to enable Sites view permission.','error');return}
- sites=data||[];$('reportSite').innerHTML='<option value="">Select site</option>'+sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.code)+'</option>').join('');
+ sites=data||[];renderMobileDashboard();$('reportSite').innerHTML='<option value="">Select site</option>'+sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.code)+'</option>').join('');
  const reqOpts='<option value="">Select site</option>'+sites.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.code)+'</option>').join('');
  $('materialSite').innerHTML=reqOpts;$('expenseSite').innerHTML=reqOpts;renderPendingSites();
  if(!sites.length){$('sitesList').innerHTML='<p class="muted">No sites available.</p>';return}
  $('sitesList').innerHTML=sites.map(s=>{let st=s.status||'Pending',cls=st==='Completed'?'done':st==='In Progress'?'progress':'';return '<article class="site"><div class="siteTop"><strong>'+esc(s.name)+'</strong><span class="pill '+cls+'">'+esc(st)+'</span></div><p>Site Code: '+esc(s.code)+' · '+esc(s.client)+'</p>'+(s.address?'<p>'+esc(s.address)+'</p>':'')+'<p>Allocation: '+esc(s.allocation_date||'—')+' · Completion: '+esc(s.completion_date||'—')+'</p></article>'}).join('');
 }
 
+function renderMobileDashboard(){
+ const total=sites.length,completed=sites.filter(s=>s.status==='Completed').length,pending=sites.filter(s=>s.status!=='Completed'),pct=total?Math.round(completed/total*100):0;
+ $('dashTotal').textContent=total;$('dashPending').textContent=pending.length;$('dashCompleted').textContent=completed;$('dashProgress').textContent=pct+'%';
+ const groups={};pending.forEach(s=>{const name=s.client||'Unassigned Client';groups[name]=(groups[name]||0)+1});
+ const entries=Object.entries(groups).sort((a,b)=>b[1]-a[1]);
+ $('clientPendingList').innerHTML=entries.length?entries.map(([name,count])=>'<div class="client-pending"><div class="client-pending-top"><strong>'+esc(name)+'</strong><span class="pill progress">'+count+' Pending</span></div><small>Open assigned sites for site-wise pending work and status.</small></div>').join(''):'<p class="muted">No pending sites for your account.</p>';
+}
 function renderPendingSites(){
  const pending=sites.filter(s=>s.status!=='Completed');
  $('pendingList').innerHTML=pending.length?pending.map(s=>'<article class="site"><div class="siteTop"><strong>'+esc(s.name)+'</strong><span class="pill '+(s.status==='In Progress'?'progress':'')+'">'+esc(s.status||'Pending')+'</span></div><p>Site Code: '+esc(s.code)+' · '+esc(s.client)+'</p>'+(s.address?'<p>'+esc(s.address)+'</p>':'')+'<p>Allocation: '+esc(s.allocation_date||'—')+'</p></article>').join(''):'<p class="muted">No pending sites. All sites are completed.</p>';
@@ -119,12 +139,11 @@ async function loadReports(){
 }
 async function submitReport(e){
  e.preventDefault();$('reportSubmit').disabled=true;msg('reportMsg','Submitting report…');
- let photoPath=null;
  try{
   const user=(await sb.auth.getUser()).data.user;if(!user)throw new Error('Please login again.');
-  const file=$('workPhoto').files[0];
-  if(file){if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');if(file.size>8*1024*1024)throw new Error('Photo must be 8 MB or smaller.');const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'').toLowerCase()||'jpg';photoPath=user.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await sb.storage.from(PHOTO_BUCKET).upload(photoPath,file,{contentType:file.type,upsert:false});if(upErr)throw upErr}
-  const payload={user_id:user.id,site_id:$('reportSite').value,work_date:$('workDate').value,description:$('workDescription').value.trim(),photo_path:photoPath};
+  const file=null;
+
+  const payload={user_id:user.id,site_id:$('reportSite').value,work_date:$('workDate').value,description:$('workDescription').value.trim(),photo_path:null};
   const {error}=await sb.from('employee_daily_reports').insert(payload);if(error)throw error;
   $('reportForm').reset();$('workDate').value=new Date().toISOString().slice(0,10);$('expenseDate').value=new Date().toISOString().slice(0,10);msg('reportMsg','Daily report submitted successfully.','ok');await loadReports();
  }catch(e){msg('reportMsg',e.message,'error')}
