@@ -196,21 +196,23 @@ public class MainActivity extends Activity {
     private void loadSitesScreen(){
         LinearLayout filter=row();filter.setPadding(0,6,0,12);
         String[] filters={"All","Completed","Pending","In Progress"};
-        for(String f:filters){TextView t=text(f,11,navy,true);t.setGravity(Gravity.CENTER);t.setBackground(bg(0xffdce9fb,20));t.setPadding(10,10,10,10);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(2,0,2,0);filter.addView(t,p);t.setOnClickListener(v->{for(int i=0;i<filter.getChildCount();i++)filter.getChildAt(i).setBackground(bg(0xffdce9fb,20));t.setBackground(bg(0xff1675ed,20));t.setTextColor(Color.WHITE);});}filter.getChildAt(0).setBackground(bg(0xff1675ed,20));((TextView)filter.getChildAt(0)).setTextColor(Color.WHITE);body.addView(filter);
+        final String[] activeFilter={"All"};
+        final Runnable[] rerender={null};
+        for(String f:filters){TextView t=text(f,11,navy,true);t.setGravity(Gravity.CENTER);t.setBackground(bg(0xffdce9fb,20));t.setPadding(10,10,10,10);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(2,0,2,0);filter.addView(t,p);t.setOnClickListener(v->{activeFilter[0]=f;for(int i=0;i<filter.getChildCount();i++){TextView x=(TextView)filter.getChildAt(i);x.setBackground(bg(0xffdce9fb,20));x.setTextColor(navy);}t.setBackground(bg(0xff1675ed,20));t.setTextColor(Color.WHITE);if(rerender[0]!=null)rerender[0].run();});}filter.getChildAt(0).setBackground(bg(0xff1675ed,20));((TextView)filter.getChildAt(0)).setTextColor(Color.WHITE);body.addView(filter);
         EditText search=new EditText(this);search.setSingleLine(true);search.setHint("Search site ID, name or location");search.setTextSize(13);search.setPadding(12,6,12,6);search.setBackground(bg(Color.WHITE,12));body.addView(search,new LinearLayout.LayoutParams(-1,46));
         TextView loading=text("Loading sites from cloud…",14,0xff62758d,false);loading.setPadding(2,14,0,0);body.addView(loading);
         io.execute(()->{try{
             JSONArray data=requestArray("GET","/rest/v1/sites?select=code,name,client,status,allocation_date,completion_date&order=created_at.desc&limit=200",null,accessToken);
             runOnUiThread(()->{body.removeView(loading);if(data.length()==0){body.addView(text("No sites found.",14,0xff65758c,false));return;}
                 LinearLayout list=column();body.addView(list);
-                Runnable render=()->{list.removeAllViews();String q=search.getText().toString().toLowerCase();for(int i=0;i<data.length();i++){JSONObject site=data.optJSONObject(i);String code=site.optString("code"),name=site.optString("name"),status=site.optString("status","Pending");String hay=(code+" "+name+" "+site.optString("client")+" "+status).toLowerCase();if(!hay.contains(q))continue;
+                Runnable render=()->{list.removeAllViews();String q=search.getText().toString().toLowerCase();for(int i=0;i<data.length();i++){JSONObject site=data.optJSONObject(i);String code=site.optString("code"),name=site.optString("name"),status=site.optString("status","Pending");String hay=(code+" "+name+" "+site.optString("client")+" "+status).toLowerCase();if(!hay.contains(q))continue;String normalized=status.toLowerCase();if(!activeFilter[0].equals("All")&&!normalized.contains(activeFilter[0].toLowerCase()))continue;
                     LinearLayout card=row();card.setPadding(10,10,10,10);card.setBackground(bg(Color.WHITE,14));card.setElevation(2);
                     TextView tower=text("♜",26,0xff176fd0,true);tower.setGravity(Gravity.CENTER);tower.setBackground(bg(0xffdceeff,10));card.addView(tower,new LinearLayout.LayoutParams(54,58));
                     LinearLayout info=column();info.setPadding(10,0,0,0);info.addView(text("Site ID : "+code,13,navy,true));info.addView(text(name,12,0xff263c5d,true));info.addView(text(site.optString("client"),10,0xff718096,false));card.addView(info,new LinearLayout.LayoutParams(0,-2,1));
                     TextView badge=text(status,10,Color.WHITE,true);badge.setGravity(Gravity.CENTER);badge.setPadding(8,7,8,7);badge.setBackground(bg(status.toLowerCase().contains("complete")?0xff16a765:status.toLowerCase().contains("progress")?0xff1683ed:0xffe78b16,18));card.addView(badge);
                     LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=9;list.addView(card,cp);
                 }};
-                render.run();search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){}public void onTextChanged(CharSequence s,int st,int before,int count){render.run();}public void afterTextChanged(android.text.Editable e){}});
+                rerender[0]=render;render.run();search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){}public void onTextChanged(CharSequence s,int st,int before,int count){render.run();}public void afterTextChanged(android.text.Editable e){}});
             });
         }catch(Exception ex){runOnUiThread(()->loading.setText("Cloud data load failed: "+message(ex)));}});
     }
