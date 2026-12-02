@@ -48,19 +48,24 @@ Deno.serve(async (req) => {
 
   const name = String(body.name || "").trim();
   const username = normalizeUsername(String(body.username || ""));
+  const employeeId = String(body.employeeId || "").trim().toUpperCase();
   const employeeCode = String(body.employeeCode || username).trim();
   const mobile = String(body.mobile || "").trim();
   const designation = String(body.designation || "").trim();
   const password = String(body.password || "");
   
 
-  if (!name || !username || !password) {
-    return reply({ error: "Name, username and temporary password are required." }, 400);
+  if (!name || !employeeId || !username || !password) {
+    return reply({ error: "Name, Employee ID, username and temporary password are required." }, 400);
   }
+  if (!/^[A-Z0-9_-]{2,24}$/.test(employeeId)) return reply({ error: "Employee ID must be 2–24 letters/numbers or - _ characters." }, 400);
   if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
     return reply({ error: "Username must be 3–32 letters/numbers or . _ - characters." }, 400);
   }
   if (password.length < 8) return reply({ error: "Temporary password must be at least 8 characters." }, 400);
+
+  const { data: existingId } = await admin.from("employees").select("id").eq("employee_id", employeeId).maybeSingle();
+  if (existingId) return reply({ error: "This Employee ID is already registered." }, 409);
 
   const email = username + "@login.vihansoft.in";
   const { data: existingEmployee } = await admin.from("employees")
@@ -86,8 +91,8 @@ Deno.serve(async (req) => {
   }
 
   const { data: employee, error: employeeError } = await admin.from("employees").insert({
-    employee_code: employeeCode, name, phone: mobile || null, designation: designation || null, status: "Active",
-  }).select("id,employee_code,name,phone,designation").single();
+    employee_code: employeeCode, employee_id: employeeId, name, phone: mobile || null, designation: designation || null, status: "Active",
+  }).select("id,employee_id,employee_code,name,phone,designation").single();
 
   if (employeeError) {
     await admin.from("profiles").delete().eq("id", userId);
