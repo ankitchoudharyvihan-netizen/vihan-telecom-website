@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     return reply({ error: "Name, username and temporary password are required." }, 400);
   }
   if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
-    return reply({ error: "Employee ID must produce a username of 3–32 letters/numbers or . _ - characters." }, 400);
+    return reply({ error: "Username must be 3–32 letters/numbers or . _ - characters." }, 400);
   }
   if (password.length < 8) return reply({ error: "Temporary password must be at least 8 characters." }, 400);
 
