@@ -47,14 +47,15 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return reply({ error: "Invalid request body." }, 400); }
 
   const name = String(body.name || "").trim();
-  const employeeCode = String(body.employeeCode || "").trim();
+  const username = normalizeUsername(String(body.username || ""));
+  const employeeCode = String(body.employeeCode || username).trim();
   const mobile = String(body.mobile || "").trim();
   const designation = String(body.designation || "").trim();
   const password = String(body.password || "");
-  const username = normalizeUsername(employeeCode);
+  
 
-  if (!name || !employeeCode || !password) {
-    return reply({ error: "Name, Employee ID and temporary password are required." }, 400);
+  if (!name || !username || !password) {
+    return reply({ error: "Name, username and temporary password are required." }, 400);
   }
   if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
     return reply({ error: "Employee ID must produce a username of 3–32 letters/numbers or . _ - characters." }, 400);
@@ -64,7 +65,7 @@ Deno.serve(async (req) => {
   const email = username + "@login.vihansoft.in";
   const { data: existingEmployee } = await admin.from("employees")
     .select("id").eq("employee_code", employeeCode).maybeSingle();
-  if (existingEmployee) return reply({ error: "This Employee ID is already registered." }, 409);
+  if (existingEmployee) return reply({ error: "This username is already registered." }, 409);
 
   const { data: created, error: createError } = await admin.auth.admin.createUser({
     email,
