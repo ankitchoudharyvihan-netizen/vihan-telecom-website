@@ -167,7 +167,15 @@ main{background:radial-gradient(ellipse at 70% 5%,#07549a55,transparent 42%),#04
  #login input{padding:12px!important;font-size:14px!important}
  #login #signInButton{padding:13px!important;font-size:15px!important}
 }
-</style><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></head><body>
+</style><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><style id="vihan-login-final-click-layer">
+/* Keep the login card above every decorative layer on mobile and desktop */
+#login.login{position:relative!important;isolation:auto!important;z-index:2147483000!important}
+#login .vihan-bg-art,#login .login-art{display:none!important;pointer-events:none!important}
+#login:before,#login:after{pointer-events:none!important}
+#login .loginbox{position:relative!important;z-index:2147483001!important;pointer-events:auto!important;transform:translateZ(0)}
+#login .loginbox *{pointer-events:auto!important}
+#login #signInButton{display:block!important;position:relative!important;z-index:2147483002!important;width:100%!important;min-height:54px!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+</style></head><body>
 <div id="login" class="login"><svg class="vihan-bg-art" viewBox="0 0 1024 1536" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs>
  <linearGradient id="vbg" x2="0" y2="1"><stop stop-color="#041344"/><stop offset=".5" stop-color="#0756b6"/><stop offset="1" stop-color="#021033"/></linearGradient>
