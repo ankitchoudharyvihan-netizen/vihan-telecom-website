@@ -343,16 +343,23 @@ out.client=String(out.client??'').trim();out.name=String(out.name??'').trim();ou
 let materials=[];const raw=keys['materialrequirements']||keys['materialrequirement']||keys['materialsrequired']||keys['materiallist'];if(raw){try{const parsed=typeof raw==='string'?JSON.parse(raw):raw;if(Array.isArray(parsed))materials=parsed.map(m=>({name:String(m.name||m.material_name||m.material||'').trim(),quantity:Number(m.quantity||m.qty||0),unit:String(m.unit||'Nos'),details:String(m.details||m.remarks||'')})).filter(m=>m.name&&m.quantity>0);}catch{}}
 if(!materials.length){
 const entries=Object.entries(keys);
-const materialHeaders=entries.filter(([k,val])=>String(val??'').trim()&&/^(?:material|item|requirement)(?:name)?(?:\d+)?$/.test(k));
+const materialHeaders=entries.filter(([k,val])=>String(val??'').trim()&&/^(?:(?:material|item|requirement)(?:name)?(?:\d+)?|(?:material|item|requirement)\d+name)$/.test(k));
 for(const [nameKey,val] of materialHeaders){
-const suffix=(nameKey.match(/(\d+)$/)||[])[1]||'';
-const quantityKeys=suffix?['quantity'+suffix,'qty'+suffix,'requiredqty'+suffix,'materialqty'+suffix,'itemqty'+suffix,'requirementqty'+suffix]:['quantity','qty','requiredqty','materialqty','itemqty','requirementqty'];
-const unitKeys=suffix?['unit'+suffix,'uom'+suffix,'materialunit'+suffix,'itemunit'+suffix]:['unit','uom','materialunit','itemunit'];
-const detailKeys=suffix?['remarks'+suffix,'details'+suffix,'materialremarks'+suffix,'itemremarks'+suffix]:['remarks','details','materialremarks','itemremarks'];
-const qKey=quantityKeys.find(k=>Object.prototype.hasOwnProperty.call(keys,k)&&String(keys[k]??'').trim()!=='');
-const uKey=unitKeys.find(k=>Object.prototype.hasOwnProperty.call(keys,k)&&String(keys[k]??'').trim()!=='');
-const dKey=detailKeys.find(k=>Object.prototype.hasOwnProperty.call(keys,k)&&String(keys[k]??'').trim()!=='');
-const qty=qKey?Number(keys[qKey]):0;
+const suffix=(nameKey.match(/(\d+)$/)||nameKey.match(/(?:material|item|requirement)(\d+)name$/)||[])[1]||'';
+const quantityCandidates=suffix?[
+'quantity'+suffix,'qty'+suffix,'requiredqty'+suffix,'materialqty'+suffix,'itemqty'+suffix,'requirementqty'+suffix,
+'materialquantity'+suffix,'itemquantity'+suffix,'requiredquantity'+suffix,
+'material'+suffix+'quantity','item'+suffix+'quantity','requirement'+suffix+'quantity',
+'material'+suffix+'qty','item'+suffix+'qty'
+]:[
+'quantity','qty','requiredqty','materialqty','itemqty','requirementqty',
+'materialquantity','itemquantity','requiredquantity','quantityrequired','qtyrequired'
+];
+const unitCandidates=suffix?['unit'+suffix,'uom'+suffix,'materialunit'+suffix,'itemunit'+suffix,'material'+suffix+'unit','item'+suffix+'unit']:['unit','uom','materialunit','itemunit'];
+const detailCandidates=suffix?['remarks'+suffix,'details'+suffix,'materialremarks'+suffix,'itemremarks'+suffix,'material'+suffix+'remarks']:['remarks','details','materialremarks','itemremarks'];
+const findValue=candidates=>candidates.find(k=>Object.prototype.hasOwnProperty.call(keys,k)&&String(keys[k]??'').trim()!=='');
+const qKey=findValue(quantityCandidates),uKey=findValue(unitCandidates),dKey=findValue(detailCandidates);
+const qty=qKey?Number(String(keys[qKey]).replace(/,/g,'')):0;
 if(qty>0)materials.push({name:String(val).trim(),quantity:qty,unit:uKey?String(keys[uKey]).trim():'Nos',details:dKey?String(keys[dKey]).trim():''});
 }
 }
