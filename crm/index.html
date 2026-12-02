@@ -484,10 +484,9 @@ async function addEmployee(){if(!isAdmin())return;if(!v('employeeName')||!v('emp
  if(Array.isArray(db.purchaseRequests))db.purchaseRequests=db.purchaseRequests.filter(x=>!matchesSite(x));
  db.sites=(db.sites||[]).filter(x=>String(x.id)!==cloudId);
  localStorage.setItem(KEY,JSON.stringify(db));
- const {data:remaining,error:reloadError}=await supabaseClient.from('sites').select('*').order('created_at',{ascending:true});
- if(reloadError)throw reloadError;
- db.sites=(remaining||[]).map(siteFromRow);
- localStorage.setItem(KEY,JSON.stringify(db));
+ // Site Register is the single source of truth: reload every site-linked view after one confirmed delete.
+ await loadSitesFromSupabase();
+ await loadEbRecords();
  renderAll();
  if(typeof loadSiteMaterialRequirements==='function')await loadSiteMaterialRequirements();
  if(typeof loadMaterialApprovals==='function')await loadMaterialApprovals();
