@@ -376,7 +376,7 @@ const knownSiteHeaders=new Set(Object.values(siteExcelFieldMap()).flat().concat(
 ]));
 const detectedMaterialNames=new Set(materials.map(m=>normalizeSiteHeader(m.name)));
 for(const [header,value] of Object.entries(keys)){
-if(knownSiteHeaders.has(header)||detectedMaterialNames.has(header)||String(value??'').trim()==='')continue;
+if(knownSiteHeaders.has(header)||detectedMaterialNames.has(header)||/(^|\b)(fse|technician|tech|contact|phone|mobile|number|latitude|longitude|gps|siteid|sitecode|client|circle|zone|tower|worktype|status|date|address|employee|owner|vendor|operator|customer)(\b|$)/i.test((originalHeaders[header]||header).replace(/([a-z])([A-Z])/g,'$1 $2'))||String(value??'').trim()==='')continue;
 const qty=Number(String(value).replace(/,/g,'').trim());
 if(!Number.isFinite(qty)||qty<=0)continue;
 const materialName=originalHeaders[header]||header;
