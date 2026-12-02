@@ -337,7 +337,7 @@ allocationDate:['allocationdate','allocateddate','sitedate','startdate'],
 completionDate:['completiondate','completeddate','closeddate'],
 status:['status','sitestatus','workstatus']
 };}
-function mapSiteExcelRow(row){const keys={};Object.keys(row||{}).forEach(k=>keys[normalizeSiteHeader(k)]=row[k]);const out={};for(const [field,aliases] of Object.entries(siteExcelFieldMap())){let key=aliases.find(a=>Object.prototype.hasOwnProperty.call(keys,a));if(key===undefined){key=Object.keys(keys).find(k=>aliases.some(a=>k.includes(a)||a.includes(k))&&String(keys[k]??'').trim()!=='');}if(key!==undefined)out[field]=keys[key];}
+function mapSiteExcelRow(row){const keys={},originalHeaders={};Object.keys(row||{}).forEach(k=>{const nk=normalizeSiteHeader(k);keys[nk]=row[k];originalHeaders[nk]=String(k).trim();});const out={};for(const [field,aliases] of Object.entries(siteExcelFieldMap())){let key=aliases.find(a=>Object.prototype.hasOwnProperty.call(keys,a));if(key===undefined){key=Object.keys(keys).find(k=>aliases.some(a=>k.includes(a)||a.includes(k))&&String(keys[k]??'').trim()!=='');}if(key!==undefined)out[field]=keys[key];}
 const dateValue=x=>{if(x===undefined||x===null||x==='')return '';if(typeof x==='number'&&window.XLSX?.SSF)return XLSX.SSF.format('yyyy-mm-dd',x);const d=new Date(x);return Number.isNaN(d.getTime())?String(x).trim():d.toISOString().slice(0,10);};
 out.client=String(out.client??'').trim();out.name=String(out.name??'').trim();out.code=String(out.code??'').trim();out.fseNumber=String(out.fseNumber??'').trim();out.technicianNumber=String(out.technicianNumber??'').trim();out.circle=String(out.circle??'').trim();out.zone=String(out.zone??'').trim();out.workType=String(out.workType??'').trim();out.towerType=String(out.towerType??'').trim().toUpperCase();if(!['GBT','RTT','RTP'].includes(out.towerType))out.towerType='';out.lat=String(out.lat??'').trim();out.lng=String(out.lng??'').trim();out.address=String(out.address??'').trim();out.allocationDate=dateValue(out.allocationDate);out.completionDate=dateValue(out.completionDate);out.status=String(out.status??'Pending').trim()||'Pending';
 let materials=[];const raw=keys['materialrequirements']||keys['materialrequirement']||keys['materialsrequired']||keys['materiallist'];if(raw){try{const parsed=typeof raw==='string'?JSON.parse(raw):raw;if(Array.isArray(parsed))materials=parsed.map(m=>({name:String(m.name||m.material_name||m.material||'').trim(),quantity:Number(m.quantity||m.qty||0),unit:String(m.unit||'Nos'),details:String(m.details||m.remarks||'')})).filter(m=>m.name&&m.quantity>0);}catch{}}
@@ -362,6 +362,29 @@ const qKey=findValue(quantityCandidates),uKey=findValue(unitCandidates),dKey=fin
 const qty=qKey?Number(String(keys[qKey]).replace(/,/g,'')):0;
 if(qty>0)materials.push({name:String(val).trim(),quantity:qty,unit:uKey?String(keys[uKey]).trim():'Nos',details:dKey?String(keys[dKey]).trim():''});
 }
+}
+
+// Also treat material names written directly as Excel column headings as quantity columns.
+// Example: "La", "Gi strip mtr", "Egb", "Igb", "Earthing kit", "16Sqmm Green Cable", "ACSR Cable mtr".
+const knownSiteHeaders=new Set(Object.values(siteExcelFieldMap()).flat().concat([
+'latitude','lat','gpslatitude','longitude','long','lng','gpslongitude','address','siteaddress','location','addressarea',
+'allocationdate','allocateddate','sitedate','startdate','completiondate','completeddate','closeddate','status','sitestatus','workstatus',
+'materialrequirements','materialrequirement','materialsrequired','materiallist','unit','uom','quantity','qty','remarks','details',
+'client','clientname','operator','customer','customername','company','companyname','site','sitename','locationname','siteid','sitecode','siteidentity','id',
+'fsenumber','fsephone','fsemobile','fsecontact','fsecontactnumber','techniciannumber','technicianphone','technicianmobile','techniciancontact','techniciancontactnumber',
+'circle','telecomcircle','circlename','zone','zonename','worktype','workscope','scopeofwork','work','activity','towertype','towercategory','structuretype','towerkind'
+]));
+const detectedMaterialNames=new Set(materials.map(m=>normalizeSiteHeader(m.name)));
+for(const [header,value] of Object.entries(keys)){
+if(knownSiteHeaders.has(header)||detectedMaterialNames.has(header)||String(value??'').trim()==='')continue;
+const qty=Number(String(value).replace(/,/g,'').trim());
+if(!Number.isFinite(qty)||qty<=0)continue;
+const materialName=originalHeaders[header]||header;
+const normalizedName=normalizeSiteHeader(materialName);
+if(!normalizedName)continue;
+const unit=/\b(mtr|meter|metre|meters|metres)\b/i.test(materialName)?'Meter':'Nos';
+materials.push({name:materialName,quantity:qty,unit,details:''});
+detectedMaterialNames.add(normalizedName);
 }
 out.materialRequirements=materials;return out;}
 function downloadSiteExcelTemplate(){const rows=[{'Client Name':'Jio','Site Name':'Example Site','Site ID':'SITE001','FSE Number':'9876543210','Technician Number':'9876501234','Circle':'Delhi','Zone':'North','Work Type':'Mount Installation','Tower Type':'GBT','Latitude':'28.6139','Longitude':'77.2090','Address':'Delhi','Allocation Date':'2026-12-01','Completion Date':'','Status':'Pending'}];if(!window.XLSX)return alert('Excel library is loading. Please try again.');const ws=XLSX.utils.json_to_sheet(rows);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Sites');XLSX.writeFile(wb,'VIHAN-Site-Upload-Template.xlsx');}
