@@ -347,7 +347,6 @@ async function purgeConfirmedDeletedSiteCode(){
  localStorage.setItem(KEY,JSON.stringify(db));
 }
 async function loadSitesFromSupabase(){
- await purgeConfirmedDeletedSiteCode();
  const localSites=[...(db.sites||[])];
  const {data:existing,error}=await supabaseClient.from('sites').select('id,code');
  if(error)throw error;
